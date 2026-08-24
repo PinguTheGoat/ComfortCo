@@ -335,6 +335,6 @@ The architecture supports:
 
 For implementation details, see:
 
-- [README.md](../README.md) - Feature overview
-- [CONTRIBUTING.md](../CONTRIBUTING.md) - Development guide
-- [QUICKSTART.md](../QUICKSTART.md) - Getting started
+- [README.md](./README.md) - Feature overview
+- [CONTRIBUTING.md](./CONTRIBUTING.md) - Development guide
+- [QUICKSTART.md](./QUICKSTART.md) - Getting started
