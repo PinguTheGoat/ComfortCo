@@ -36,6 +36,10 @@ CSS.
 
 Full breakdown: @.claude/context/PROJECT_STRUCTURE.md
 
+## Claude Code configuration
+
+This repo's own Claude Code config lives under `.claude/`: `settings.local.json`, `skills-lock.json`, and `skills/` (third-party skill packages, sourced and hash-pinned via `skills-lock.json`). **Never edit or reformat anything under `.claude/skills/`** — the packages are content-hashed, and any change invalidates the tracked hash. `.prettierignore` already excludes them from formatting; keep it that way.
+
 ## Conventions
 
 Components in `PascalCase`, hooks/utils in `camelCase`, constants in

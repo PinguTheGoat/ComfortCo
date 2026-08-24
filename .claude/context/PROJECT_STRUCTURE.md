@@ -119,17 +119,28 @@ comfortco-minimal/
 │   ├── vite.config.ts                # Vite config
 │   └── wrangler.jsonc                # Cloudflare config
 │
-├── Documentation Files (NEW)
-│   ├── README.md                     # Main documentation
-│   ├── QUICKSTART.md                 # 5-minute setup guide
-│   ├── CONTRIBUTING.md               # Development guidelines
-│   ├── ARCHITECTURE.md               # System architecture
-│   ├── DEPLOYMENT.md                 # Deployment guide
-│   ├── TESTING.md                    # Testing guide
-│   ├── API_INTEGRATION.md            # API integration guide
-│   ├── IMPLEMENTATION_SUMMARY.md     # This implementation summary
-│   └── PROJECT_STRUCTURE.md          # This file
+├── .claude/                          # Centralized Claude Code configuration
+│   ├── settings.local.json           # Local Claude Code settings
+│   ├── skills-lock.json              # Skill package source/hash lockfile
+│   ├── skills/                       # Third-party skill packages (hash-pinned, never edit)
+│   │   ├── anti-ui-slop/
+│   │   ├── frontend-design/
+│   │   ├── ui-design/
+│   │   ├── ui-radar/
+│   │   └── vercel-react-best-practices/
+│   └── context/                      # Project docs (imported by root CLAUDE.md)
+│       ├── README.md                 # Main documentation
+│       ├── QUICKSTART.md             # 5-minute setup guide
+│       ├── CONTRIBUTING.md           # Development guidelines
+│       ├── ARCHITECTURE.md           # System architecture
+│       ├── DEPLOYMENT.md             # Deployment guide
+│       ├── TESTING.md                # Testing guide
+│       ├── API_INTEGRATION.md        # API integration guide
+│       ├── IMPLEMENTATION_SUMMARY.md # Historical implementation summary
+│       └── PROJECT_STRUCTURE.md      # This file
 │
+├── CLAUDE.md                         # Root Claude Code instructions (imports .claude/context/*)
+├── README.md                         # Thin stub pointing to .claude/context/README.md
 ├── bun.lockb                         # Bun lockfile
 └── vite.env.d.ts                     # Vite type definitions
 ```
@@ -163,13 +174,15 @@ comfortco-minimal/
 
 ### 📖 Documentation
 
-- `README.md` - Full project docs
-- `QUICKSTART.md` - Getting started
-- `CONTRIBUTING.md` - Development guide
-- `ARCHITECTURE.md` - System design
-- `DEPLOYMENT.md` - Deployment guide
-- `TESTING.md` - Testing guide
-- `API_INTEGRATION.md` - API setup guide
+All docs below live under `.claude/context/` and are imported by the root `CLAUDE.md` (except where noted):
+
+- `.claude/context/README.md` - Full project docs (root `README.md` is a thin stub pointing here)
+- `.claude/context/QUICKSTART.md` - Getting started (not imported by CLAUDE.md — human onboarding)
+- `.claude/context/CONTRIBUTING.md` - Development guide
+- `.claude/context/ARCHITECTURE.md` - System design
+- `.claude/context/DEPLOYMENT.md` - Deployment guide
+- `.claude/context/TESTING.md` - Testing guide
+- `.claude/context/API_INTEGRATION.md` - API setup guide
 
 ## Key Files to Know
 
