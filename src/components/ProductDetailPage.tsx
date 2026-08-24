@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Navbar } from "@/components/Navbar";
 import { FooterSection } from "@/components/FooterSection";
 import { Button } from "@/components/ui/button";
-import type { Product } from "@/data/products";
+import type { Product } from "@/types";
 import { useCart } from "@/contexts/CartContext";
 
 export function ProductDetailPage({ product }: { product: Product }) {
