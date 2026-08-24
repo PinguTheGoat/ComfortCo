@@ -55,10 +55,12 @@ Expected: `ls` lists `frontend-design`, `vercel-react-best-practices`, `anti-ui-
 - [ ] **Step 3: Confirm the problem — Prettier would currently reformat third-party skill files**
 
 ```bash
-bun run format --check 2>&1 | grep "\.claude/skills" || echo "NO MATCHES"
+bunx prettier --check .claude/skills
 ```
 
-Expected: at least one line under `.claude/skills` is listed (e.g. a `.json` or `.md` file Prettier considers unformatted) — i.e. NOT "NO MATCHES". This confirms the files are currently exposed to reformatting, which would silently invalidate the `computedHash` values recorded in `.claude/skills-lock.json`.
+Expected: exits non-zero and lists files under `.claude/skills` as needing formatting. This confirms the files are currently exposed to reformatting, which would silently invalidate the `computedHash` values recorded in `.claude/skills-lock.json`.
+
+**Always use `bunx prettier --check` directly, never `bun run format --check`, anywhere in this plan.** The `format` script in `package.json` is `prettier --write .`; appending `--check` produces `prettier --write . --check`, and `--write` wins — it silently rewrites files instead of just reporting. On a checkout with CRLF line endings (this repo's actual state on Windows: `core.autocrlf=true`, no `.gitattributes`) that mutates the entire tree — confirmed by hitting this during setup, where it rewrote 104 files repo-wide. `bunx prettier --check` calls Prettier directly with no `--write`, so it only ever reports.
 
 - [ ] **Step 4: Exclude `.claude/skills` from Prettier**
 
@@ -80,10 +82,10 @@ routeTree.gen.ts
 - [ ] **Step 5: Confirm the fix**
 
 ```bash
-bun run format --check 2>&1 | grep "\.claude/skills" || echo "NO MATCHES"
+bunx prettier --check .claude/skills
 ```
 
-Expected: `NO MATCHES`.
+Expected: exits 0 ("All matched files use Prettier code style!" or equivalent) — nothing under `.claude/skills` listed. Same rule as Step 3 — `bunx prettier --check`, never `bun run format --check`.
 
 - [ ] **Step 6: Commit**
 
@@ -302,15 +304,19 @@ ls .claude/context
 
 Expected: `.claude` contains `settings.local.json`, `skills-lock.json`, `skills/`, `context/`. `.claude/skills` contains the 5 skill directories. `.claude/context` contains the 9 moved docs.
 
-- [ ] **Step 3: Run the full verification pipeline CI relies on**
+- [ ] **Step 3: Run the verification pipeline, scoped to what this plan can control**
 
 ```bash
 bun run lint
-bun run format --check
+bunx prettier --check CLAUDE.md README.md
 bun run build
 ```
 
-Expected: all three exit 0 (matching what `.github/workflows/ci.yml`'s `lint-and-format` and `build` jobs already run — this change must not break CI).
+Expected: `bun run lint` and `bun run build` exit 0. `bunx prettier --check CLAUDE.md README.md` exits 0 (both are freshly written by this plan, so they should already be clean).
+
+Do **not** run `bun run format --check` (mutates via `--write`, see Task 1 Step 3) and do not gate this task on formatting `.claude/context/**` or `.claude/skills/**`: the moved docs keep whatever line endings they already had on disk (a plain move never touches file content), and `.claude/skills/**` is deliberately excluded from Prettier entirely (Task 1). Neither is a regression this plan introduces.
+
+This repo has a pre-existing, unrelated baseline issue confirmed during setup: `bun run lint` fails on CRLF line endings repo-wide (`core.autocrlf=true`, no `.gitattributes`), affecting `.ts`/`.tsx`/`.js`/`.cjs` files. This plan touches none of those, so `bun run lint`'s result here should be identical to the pre-refactor baseline — not better, not worse. If it reports *new* failures in files this plan actually touched or created, that's a real regression; if it reports the same pre-existing failures as before Task 1 started, that's expected and not a blocker (confirmed with the user).
 
 - [ ] **Step 4: Confirm git is clean**
 
