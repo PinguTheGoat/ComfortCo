@@ -24,6 +24,13 @@ dist-ssr
 .claude/
 .claude/*
 
+# Third-party agent skill installs (local only, not pushed)
+.agents/
+skills-lock.json
+
+# Superpowers brainstorming companion (local mockups/state, not pushed)
+.superpowers/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
