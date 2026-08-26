@@ -69,6 +69,11 @@
   --color-bone: var(--bone);
   --color-moss: var(--moss);
   --color-moss-foreground: var(--moss-foreground);
+  --color-accent-warm: var(--accent-warm);
+  --color-accent-warm-foreground: var(--accent-warm-foreground);
+  --color-surface-dark: var(--surface-dark);
+  --color-surface-dark-foreground: var(--surface-dark-foreground);
+  --color-surface-dark-muted: var(--surface-dark-muted);
 }
 
 :root {
@@ -96,6 +101,11 @@
   --bone: oklch(0.975 0.004 90);
   --moss: oklch(0.35 0.04 140);
   --moss-foreground: oklch(0.975 0.004 90);
+  --accent-warm: oklch(0.655 0.111 74.9);
+  --accent-warm-foreground: var(--foreground);
+  --surface-dark: oklch(0.217 0.008 95.4);
+  --surface-dark-foreground: oklch(0.943 0.015 90.2);
+  --surface-dark-muted: oklch(0.696 0.011 87.5);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
