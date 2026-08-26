@@ -2,6 +2,7 @@ import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/r
 import { CartProvider } from "@/contexts/CartContext";
 import { CartDrawer } from "@/components/CartDrawer";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { ScrollProvider } from "@/components/motion/ScrollProvider";
 import { APP_NAME, APP_DESCRIPTION } from "@/constants";
 
 import appCss from "../styles.css?url";
@@ -76,8 +77,10 @@ function RootShell({ children }: { children: React.ReactNode }) {
       <HeadContent />
       <ErrorBoundary>
         <CartProvider>
-          <Outlet />
-          <CartDrawer />
+          <ScrollProvider>
+            <Outlet />
+            <CartDrawer />
+          </ScrollProvider>
         </CartProvider>
       </ErrorBoundary>
       {children}
