@@ -25,7 +25,7 @@ export function HeroSection() {
             <br />
             not worn out.
           </h1>
-          <Button variant="pill" size="pill">
+          <Button variant="amberPill" size="pill">
             Shop Collection
           </Button>
         </div>

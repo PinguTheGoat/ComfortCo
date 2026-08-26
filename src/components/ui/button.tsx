@@ -19,6 +19,8 @@ const buttonVariants = cva(
         pill: "rounded-full border border-foreground bg-transparent text-foreground hover:bg-foreground hover:text-background transition-all duration-300 font-mono text-[11px] tracking-[0.15em] uppercase",
         mossPill:
           "rounded-full border border-moss bg-moss text-moss-foreground hover:bg-transparent hover:text-moss transition-all duration-300 font-mono text-[11px] tracking-[0.15em] uppercase",
+        amberPill:
+          "rounded-full border border-accent-warm bg-accent-warm text-accent-warm-foreground hover:bg-transparent hover:text-accent-warm transition-all duration-300 font-mono text-[11px] tracking-[0.15em] uppercase",
       },
       size: {
         default: "h-9 px-4 py-2",
