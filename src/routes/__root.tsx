@@ -53,6 +53,7 @@ export const Route = createRootRoute({
       {
         rel: "stylesheet",
         href: appCss,
+        precedence: "default",
       },
       {
         rel: "icon",
