@@ -1,4 +1,5 @@
 import { ProductCard } from "@/components/ProductCard";
+import { FadeInView } from "@/components/motion/FadeInView";
 import { products } from "@/data/products";
 
 interface ProductGridProps {
@@ -28,16 +29,17 @@ export function ProductGrid({ search = "" }: ProductGridProps) {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
-        {filtered.map((product) => (
-          <ProductCard
-            key={product.sku}
-            slug={product.slug}
-            image={product.image}
-            name={product.name}
-            price={product.price}
-            sku={product.sku}
-            material={product.material}
-          />
+        {filtered.map((product, index) => (
+          <FadeInView key={product.sku} delay={Math.min(index, 4) * 0.08}>
+            <ProductCard
+              slug={product.slug}
+              image={product.image}
+              name={product.name}
+              price={product.price}
+              sku={product.sku}
+              material={product.material}
+            />
+          </FadeInView>
         ))}
       </div>
     </section>
