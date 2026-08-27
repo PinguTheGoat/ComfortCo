@@ -2,15 +2,28 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useCart } from "@/contexts/CartContext";
 import { Search } from "lucide-react";
+import { useScroll, useMotionValueEvent } from "framer-motion";
 
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const { totalItems, openCart } = useCart();
+  const [scrolled, setScrolled] = useState(false);
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    setScrolled(latest > 80);
+  });
 
   return (
     <>
-      <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-12 py-5 bg-background/80 backdrop-blur-sm">
+      <nav
+        className={`fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-12 py-5 backdrop-blur-sm transition-colors duration-300 ${
+          scrolled
+            ? "bg-background/95 border-b border-border"
+            : "bg-background/80 border-b border-transparent"
+        }`}
+      >
         <Link to="/" className="font-serif text-xl tracking-wide text-foreground">
           ComfortCo.
         </Link>
