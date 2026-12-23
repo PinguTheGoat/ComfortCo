@@ -9,10 +9,6 @@ interface ErrorBoundaryState {
   error: Error | null;
 }
 
-/**
- * Error Boundary component to catch and handle React errors
- * Prevents the entire app from crashing due to component errors
- */
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   constructor(props: ErrorBoundaryProps) {
     super(props);
@@ -31,28 +27,30 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error("Error caught by boundary:", error, errorInfo);
-    // Log to error tracking service here (e.g., Sentry)
   }
 
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-background px-4">
+        <main className="flex min-h-[100dvh] items-center justify-center bg-background px-6 py-24">
           <div className="max-w-md text-center">
-            <h1 className="text-4xl font-bold text-foreground">Oops!</h1>
-            <h2 className="mt-4 text-xl font-semibold text-foreground">Something went wrong</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="font-mono text-xs tracking-[0.18em] uppercase text-muted-foreground">
+              Application Error
+            </p>
+            <h1 className="mt-3 font-serif text-3xl text-foreground">Unable to render this view</h1>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               {this.state.error?.message ||
-                "An unexpected error occurred. Please try refreshing the page."}
+                "An unexpected error interrupted the page. Reload to restore your session."}
             </p>
             <button
+              type="button"
               onClick={() => window.location.reload()}
-              className="mt-6 inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+              className="mt-7 inline-flex h-11 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover cursor-pointer"
             >
-              Refresh Page
+              Reload page
             </button>
           </div>
-        </div>
+        </main>
       );
     }
 

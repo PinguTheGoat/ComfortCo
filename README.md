@@ -1,5 +1,18 @@
-# ComfortCo
+# ComfortCo.
 
-A modern e-commerce platform for premium comfort wear and lifestyle products, built with TanStack Router, React Query, and Tailwind CSS.
+Organic essentials for considered living. Designed in Stockholm, crafted in small batches in Guimarães, Portugal.
 
-Full documentation: [`.claude/context/README.md`](.claude/context/README.md)
+## Development
+
+```bash
+bun install
+bun run dev
+```
+
+## Scripts
+
+- `bun run dev` — Start Vite dev server
+- `bun run build` — Build production bundle
+- `bun run preview` — Preview production build
+- `bun run lint` — Run ESLint
+- `bun run format` — Format source files with Prettier

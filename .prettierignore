@@ -2,10 +2,7 @@ node_modules
 dist
 .output
 .vinxi
+bun.lockb
 pnpm-lock.yaml
 package-lock.json
 routeTree.gen.ts
-
-# Third-party skill packages are content-hashed in .claude/skills-lock.json; formatting would invalidate the hashes
-.claude/skills
-.claude/skills-lock.json

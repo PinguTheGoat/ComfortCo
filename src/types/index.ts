@@ -1,19 +1,36 @@
-/**
- * Global type definitions for the application
- */
+export type ProductCategory = "Tops" | "Bottoms" | "Knitwear" | "Accessories";
+
+export interface GarmentMeasurement {
+  chest?: number;
+  length?: number;
+  shoulder?: number;
+  waist?: number;
+  inseam?: number;
+  width?: number;
+}
 
 export interface Product {
   slug: string;
-  image: string;
-  images: string[];
-  name: string;
-  price: string;
   sku: string;
+  name: string;
+  category: ProductCategory;
+  price: number;
+  colorName: string;
+  colorHex: string;
+  gsm: string;
   material: string;
+  batch: string;
+  origin: string;
+  fitNote: string;
+  image: string;
+  hoverImage: string;
+  images: string[];
   description: string;
   details: string[];
+  care: string[];
   sizes: string[];
-  category: string;
+  measurements: Record<string, GarmentMeasurement>;
+  featured?: boolean;
 }
 
 export interface CartItem {
@@ -21,45 +38,28 @@ export interface CartItem {
   name: string;
   price: number;
   size: string;
+  colorName: string;
   image: string;
   quantity: number;
 }
 
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-  phone?: string;
-  address?: {
-    street: string;
-    city: string;
-    postalCode: string;
-    country: string;
-  };
+export interface JournalSection {
+  heading?: string;
+  paragraphs: string[];
 }
 
-export interface Order {
-  id: string;
-  userId: string;
-  items: CartItem[];
-  total: number;
-  status: "pending" | "confirmed" | "shipped" | "delivered" | "cancelled";
-  createdAt: Date;
-  updatedAt: Date;
+export interface JournalArticle {
+  slug: string;
+  category: string;
+  title: string;
+  subtitle: string;
+  date: string;
+  readTime: string;
+  author: string;
+  coverImage: string;
+  coverCaption: string;
+  excerpt: string;
+  pullQuote: string;
+  sections: JournalSection[];
+  relatedProductSlugs: string[];
 }
-
-export interface ApiResponse<T> {
-  success: boolean;
-  data?: T;
-  error?: {
-    code: string;
-    message: string;
-  };
-}
-
-export type PaginationParams = {
-  page: number;
-  limit: number;
-};
-
-export type SortOrder = "asc" | "desc";

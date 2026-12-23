@@ -7,10 +7,15 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
-	cloudflare: false,
-	tanstackStart: {
-		spa: {
-			enabled: true,
-		},
-	},
+  cloudflare: false,
+  tanstackStart: {
+    spa: {
+      enabled: true,
+    },
+  },
+  vite: {
+    optimizeDeps: {
+      include: ["use-sync-external-store/shim/with-selector"],
+    },
+  },
 });
