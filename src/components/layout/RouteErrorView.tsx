@@ -1,9 +1,10 @@
-import { Link, useRouter } from "@tanstack/react-router";
+import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export function RouteErrorView({ error, reset }: { error: Error; reset: () => void }) {
+export function RouteErrorView({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
+  const errorMessage = error instanceof Error ? error.message : error ? String(error) : null;
 
   return (
     <main
@@ -19,9 +20,9 @@ export function RouteErrorView({ error, reset }: { error: Error; reset: () => vo
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
           Something interrupted the view. Try reloading the route, or return to the collection.
         </p>
-        {import.meta.env.DEV && error.message && (
+        {import.meta.env.DEV && errorMessage && (
           <pre className="mt-5 max-h-40 overflow-auto rounded-md border border-border bg-surface p-3 text-start font-mono text-xs text-destructive">
-            {error.message}
+            {errorMessage}
           </pre>
         )}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
