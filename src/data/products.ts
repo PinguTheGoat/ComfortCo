@@ -13,11 +13,32 @@ import productKnitDetail from "@/assets/product-knit-detail.jpg";
 import productTrouserSand from "@/assets/product-trouser-sand.jpg";
 import productTrouserSandDetail from "@/assets/product-pants-detail.jpg";
 import productBeanie from "@/assets/product-beanie.jpg";
+import productTeeSlate from "@/assets/product-tee-slate.jpg";
+import productTeeSlateDetail from "@/assets/product-tee-detail-slate.jpg";
+import productTeeMoss from "@/assets/product-tee-moss.jpg";
+import productTeeMossDetail from "@/assets/product-tee-detail-moss.jpg";
+import productHoodieSlate from "@/assets/product-hoodie-slate.jpg";
+import productHoodieSlateDetail from "@/assets/product-hoodie-detail-slate.jpg";
+import productPantsMoss from "@/assets/product-pants-moss.jpg";
+import productPantsMossDetail from "@/assets/product-pants-detail-moss.jpg";
+import productOvershirtMoss from "@/assets/product-overshirt-moss.jpg";
+import productOvershirtMossDetail from "@/assets/product-overshirt-detail-moss.jpg";
+import productKnitMoss from "@/assets/product-knit-moss.jpg";
+import productKnitMossDetail from "@/assets/product-knit-detail-moss.jpg";
+import productTrouserSlate from "@/assets/product-trouser-slate.jpg";
+import productTrouserSlateDetail from "@/assets/product-trouser-detail-slate.jpg";
+import productBeanieDetail from "@/assets/product-beanie-detail-moss.jpg";
+import productBeanieSlate from "@/assets/product-beanie-slate.jpg";
+import productBeanieSlateDetail from "@/assets/product-beanie-detail-slate.jpg";
+import productTeeSand from "@/assets/product-tee-sand.jpg";
+import productTeeSandDetail from "@/assets/product-tee-detail-sand.jpg";
 import type { Product, ProductCategory } from "@/types";
 
-export const products: Product[] = [
+/** The eight garments, each in its original colour. */
+export const silhouettes: Product[] = [
   {
     slug: "essential-tee",
+    styleId: "tee",
     sku: "CC-01",
     name: "The Essential Tee",
     category: "Tops",
@@ -60,6 +81,7 @@ export const products: Product[] = [
   },
   {
     slug: "moss-hoodie",
+    styleId: "hoodie",
     sku: "CC-02",
     name: "Moss Heavyweight Hoodie",
     category: "Tops",
@@ -102,6 +124,7 @@ export const products: Product[] = [
   },
   {
     slug: "relaxed-fleece-pant",
+    styleId: "fleece-pant",
     sku: "CC-03",
     name: "Relaxed Fleece Pant",
     category: "Bottoms",
@@ -143,6 +166,7 @@ export const products: Product[] = [
   },
   {
     slug: "canvas-tote",
+    styleId: "tote",
     sku: "CC-04",
     name: "Unbleached Canvas Tote",
     category: "Accessories",
@@ -180,6 +204,7 @@ export const products: Product[] = [
   },
   {
     slug: "boxy-overshirt",
+    styleId: "overshirt",
     sku: "CC-05",
     name: "Boxy Twill Overshirt",
     category: "Tops",
@@ -220,6 +245,7 @@ export const products: Product[] = [
   },
   {
     slug: "ribbed-crewneck-knit",
+    styleId: "crewneck-knit",
     sku: "CC-06",
     name: "Ribbed Crewneck Knit",
     category: "Knitwear",
@@ -260,6 +286,7 @@ export const products: Product[] = [
   },
   {
     slug: "pleated-wide-trouser",
+    styleId: "trouser",
     sku: "CC-07",
     name: "Pleated Wide Trouser",
     category: "Bottoms",
@@ -300,6 +327,7 @@ export const products: Product[] = [
   },
   {
     slug: "ribbed-moss-beanie",
+    styleId: "beanie",
     sku: "CC-08",
     name: "Ribbed Cotton Beanie",
     category: "Accessories",
@@ -312,8 +340,8 @@ export const products: Product[] = [
     origin: "Barcelos, Portugal",
     fitNote: "One size with adaptive turn-back cuff.",
     image: productBeanie,
-    hoverImage: productHoodieDetail,
-    images: [productBeanie, productHoodieDetail],
+    hoverImage: productBeanieDetail,
+    images: [productBeanie, productBeanieDetail],
     description:
       "Knitted in the same Deep Moss batch dye as our heavyweight fleece so tones align cleanly. Seamless circular-knit crown with a double-folded rib cuff for cool Nordic mornings.",
     details: [
@@ -331,6 +359,99 @@ export const products: Product[] = [
   },
 ];
 
+const DEEP_MOSS = { colorName: "Deep Moss", colorHex: "#49563B" };
+const WARM_SAND = { colorName: "Warm Sand", colorHex: "#D8C8AE" };
+const CHARCOAL_SLATE = { colorName: "Charcoal Slate", colorHex: "#555B5C" };
+
+function photos(image: string, detail: string) {
+  return { image, hoverImage: detail, images: [image, detail] };
+}
+
+type ColourwayFields = Pick<
+  Product,
+  "slug" | "sku" | "colorName" | "colorHex" | "batch" | "image" | "hoverImage" | "images"
+> &
+  Partial<Pick<Product, "name" | "description">>;
+
+/** A new colour of an existing silhouette: same cut, fabric, sizing, and price. */
+function colourway(baseSlug: string, fields: ColourwayFields): Product {
+  const base = silhouettes.find((p) => p.slug === baseSlug);
+  if (!base) throw new Error(`Unknown base product: ${baseSlug}`);
+  return { ...base, featured: false, ...fields };
+}
+
+export const products: Product[] = [
+  ...silhouettes,
+  colourway("essential-tee", {
+    slug: "essential-tee-slate",
+    sku: "CC-09",
+    ...CHARCOAL_SLATE,
+    batch: "Batch 07 · 200 units",
+    ...photos(productTeeSlate, productTeeSlateDetail),
+  }),
+  colourway("essential-tee", {
+    slug: "essential-tee-moss",
+    sku: "CC-10",
+    ...DEEP_MOSS,
+    batch: "Batch 07 · 200 units",
+    ...photos(productTeeMoss, productTeeMossDetail),
+  }),
+  colourway("essential-tee", {
+    slug: "essential-tee-sand",
+    sku: "CC-17",
+    ...WARM_SAND,
+    batch: "Batch 07 · 200 units",
+    ...photos(productTeeSand, productTeeSandDetail),
+  }),
+  colourway("moss-hoodie", {
+    slug: "slate-hoodie",
+    sku: "CC-11",
+    ...CHARCOAL_SLATE,
+    batch: "Batch 07 · 150 units",
+    ...photos(productHoodieSlate, productHoodieSlateDetail),
+    name: "Slate Heavyweight Hoodie",
+    description:
+      "Knitted at 380 GSM and brushed on the interior for quiet warmth without bulk. Dyed in Charcoal Slate using Oeko-Tex certified low-impact pigments and finished with flatlock seams throughout.",
+  }),
+  colourway("relaxed-fleece-pant", {
+    slug: "relaxed-fleece-pant-moss",
+    sku: "CC-12",
+    ...DEEP_MOSS,
+    batch: "Batch 07 · 150 units",
+    ...photos(productPantsMoss, productPantsMossDetail),
+  }),
+  colourway("boxy-overshirt", {
+    slug: "boxy-overshirt-moss",
+    sku: "CC-13",
+    ...DEEP_MOSS,
+    batch: "Batch 07 · 150 units",
+    ...photos(productOvershirtMoss, productOvershirtMossDetail),
+  }),
+  colourway("ribbed-crewneck-knit", {
+    slug: "ribbed-crewneck-knit-moss",
+    sku: "CC-14",
+    ...DEEP_MOSS,
+    batch: "Batch 07 · 150 units",
+    ...photos(productKnitMoss, productKnitMossDetail),
+  }),
+  colourway("pleated-wide-trouser", {
+    slug: "pleated-wide-trouser-slate",
+    sku: "CC-15",
+    ...CHARCOAL_SLATE,
+    batch: "Batch 07 · 150 units",
+    ...photos(productTrouserSlate, productTrouserSlateDetail),
+  }),
+  colourway("ribbed-moss-beanie", {
+    slug: "ribbed-slate-beanie",
+    sku: "CC-16",
+    ...CHARCOAL_SLATE,
+    batch: "Batch 07 · 200 units",
+    ...photos(productBeanieSlate, productBeanieSlateDetail),
+    description:
+      "Knitted in the same Charcoal Slate as our heavyweight fleece so tones align cleanly. Seamless circular-knit crown with a double-folded rib cuff for cool Nordic mornings.",
+  }),
+];
+
 export const PRODUCT_CATEGORIES: ReadonlyArray<"All" | ProductCategory> = [
   "All",
   "Tops",
@@ -343,13 +464,65 @@ export function getProductBySlug(slug: string): Product | undefined {
   return products.find((p) => p.slug === slug);
 }
 
+/** Every colour of a silhouette, including the product itself. */
+export function getColourways(product: Product): Product[] {
+  return products.filter((p) => p.styleId === product.styleId);
+}
+
 export function getRelatedProducts(slug: string, limit = 3): Product[] {
   const current = getProductBySlug(slug);
-  const others = products.filter((p) => p.slug !== slug);
-  if (!current) return others.slice(0, limit);
-  const sameOrComplementary = [
+  if (!current) return silhouettes.slice(0, limit);
+  // One product per silhouette, in the same colour as the current piece where it exists.
+  const others = silhouettes
+    .filter((p) => p.styleId !== current.styleId)
+    .map((p) => getColourways(p).find((c) => c.colorName === current.colorName) ?? p);
+  return [
     ...others.filter((p) => p.category !== current.category),
     ...others.filter((p) => p.category === current.category),
-  ];
-  return sameOrComplementary.slice(0, limit);
+  ].slice(0, limit);
+}
+
+/** Everyday words shoppers use that don't appear in the catalog copy. */
+const STYLE_KEYWORDS: Record<string, string> = {
+  tee: "t-shirt tshirt shirt top",
+  hoodie: "hooded sweatshirt sweater jumper top",
+  "fleece-pant": "pants trousers joggers sweatpants bottoms",
+  tote: "bag shopper",
+  overshirt: "shirt jacket shacket top",
+  "crewneck-knit": "sweater jumper pullover top",
+  trouser: "trousers pants chinos bottoms",
+  beanie: "hat cap",
+};
+
+const COLOUR_KEYWORDS: Record<string, string> = {
+  "Unbleached Bone": "white cream off-white",
+  "Deep Moss": "green olive",
+  "Charcoal Slate": "grey gray dark",
+  "Raw Ecru": "cream beige natural",
+  "Chalk Stone": "cream beige off-white",
+  "Warm Sand": "beige tan khaki",
+};
+
+const toWords = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+
+/** Matches products where every word of the query starts a word in the product's details. */
+export function searchProducts(query: string): Product[] {
+  const terms = toWords(query);
+  if (terms.length === 0) return products;
+  return products.filter((p) => {
+    const words = toWords(
+      [
+        p.name,
+        p.category,
+        p.colorName,
+        p.material,
+        p.gsm,
+        p.gsm.replace(/\s/g, ""),
+        p.sku,
+        STYLE_KEYWORDS[p.styleId],
+        COLOUR_KEYWORDS[p.colorName],
+      ].join(" "),
+    );
+    return terms.every((term) => words.some((word) => word.startsWith(term)));
+  });
 }

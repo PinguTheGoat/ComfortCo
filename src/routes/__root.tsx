@@ -5,13 +5,13 @@ import { CartDrawer } from "@/components/commerce/CartDrawer";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { SmoothScrollProvider } from "@/components/motion/SmoothScrollProvider";
 import { RouteFocusManager } from "@/components/layout/RouteFocusManager";
-import { SitePreloader } from "@/components/layout/SitePreloader";
+import headlineFont from "@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url";
+import { INTRO_SKIP_SCRIPT, SitePreloader } from "@/components/layout/SitePreloader";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { APP_NAME, APP_DESCRIPTION } from "@/constants";
 
 import appCss from "../styles.css?url";
-import logo from "@/assets/ComfortCo._landing.png";
 import favicon from "@/assets/CC._favicon.png";
 
 function CartStatusLiveRegion() {
@@ -31,20 +31,17 @@ function NotFoundComponent() {
       className="flex min-h-[100dvh] items-center justify-center bg-background px-6 py-24"
     >
       <div className="max-w-md text-center">
-        <p className="font-mono text-xs tracking-[0.2em] uppercase text-muted-foreground">
-          404 · Not Found
-        </p>
+        <p className="text-sm text-muted-foreground">404</p>
         <h1 className="mt-4 font-serif text-5xl text-foreground">Page not found</h1>
         <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-          The garment or dispatch you requested may have moved. Return to the archive to continue
-          browsing.
+          The page may have moved. You can carry on from the collection.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Button asChild variant="primary">
-            <Link to="/collection">Explore the Collection</Link>
+            <Link to="/collection">Shop all garments</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link to="/">Return Home</Link>
+            <Link to="/">Go to homepage</Link>
           </Button>
         </div>
       </div>
@@ -63,13 +60,20 @@ export const Route = createRootRoute({
       { property: "og:title", content: APP_NAME },
       { property: "og:description", content: APP_DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: logo },
+      { property: "og:image", content: "/share.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: APP_NAME },
-      { property: "twitter:description", content: APP_DESCRIPTION },
-      { name: "twitter:image", content: logo },
+      { name: "twitter:description", content: APP_DESCRIPTION },
+      { name: "twitter:image", content: "/share.jpg" },
     ],
     links: [
+      {
+        rel: "preload",
+        href: headlineFont,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
       {
         rel: "stylesheet",
         href: appCss,
@@ -93,8 +97,9 @@ export const Route = createRootRoute({
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SKIP_SCRIPT }} />
         <HeadContent />
       </head>
       <body>

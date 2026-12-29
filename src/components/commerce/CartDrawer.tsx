@@ -45,7 +45,7 @@ export function CartDrawer() {
       <SheetContent side="right">
         <SheetHeader>
           <div>
-            <SheetTitle className="tabular-nums">Shopping Bag ({totalItems})</SheetTitle>
+            <SheetTitle className="tabular-nums">Bag ({totalItems})</SheetTitle>
             <SheetDescription className="sr-only">
               Review items in your shopping bag, adjust quantities, or proceed to checkout.
             </SheetDescription>
@@ -84,11 +84,11 @@ export function CartDrawer() {
               </div>
               <p className="font-serif text-2xl text-foreground">Your bag is empty</p>
               <p className="mt-2 max-w-[28ch] text-sm text-muted-foreground">
-                Explore our eight permanent organic cotton silhouettes crafted in Portugal.
+                Add a garment and it will show up here.
               </p>
               <Button asChild variant="primary" className="mt-6">
                 <Link to="/collection" onClick={closeCart}>
-                  Explore the Collection
+                  Shop all garments
                 </Link>
               </Button>
             </div>
@@ -177,16 +177,14 @@ export function CartDrawer() {
         {items.length > 0 && (
           <div className="border-t border-border bg-background px-6 py-6">
             <div className="flex items-center justify-between mb-4">
-              <span className="font-mono text-xs tracking-[0.14em] uppercase text-muted-foreground">
-                Subtotal
-              </span>
+              <span className="text-sm text-muted-foreground">Subtotal</span>
               <span className="font-mono text-base font-medium text-foreground tabular-nums">
                 {formatPrice(totalPrice)}
               </span>
             </div>
             <Button asChild variant="primary" size="lg" className="w-full">
               <Link to="/checkout" onClick={closeCart}>
-                Proceed to Checkout
+                Go to checkout
               </Link>
             </Button>
             <p className="mt-3 text-center text-xs text-muted-foreground">

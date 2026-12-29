@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Check, Lock } from "lucide-react";
+import { Check, ChevronDown, Lock } from "lucide-react";
 import { useCart } from "@/contexts/cart-context";
 import {
   EXPRESS_SHIPPING_COST,
@@ -21,6 +21,36 @@ export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
 });
 
+const EU_COUNTRIES = [
+  "Austria",
+  "Belgium",
+  "Bulgaria",
+  "Croatia",
+  "Cyprus",
+  "Czechia",
+  "Denmark",
+  "Estonia",
+  "Finland",
+  "France",
+  "Germany",
+  "Greece",
+  "Hungary",
+  "Ireland",
+  "Italy",
+  "Latvia",
+  "Lithuania",
+  "Luxembourg",
+  "Malta",
+  "Netherlands",
+  "Poland",
+  "Portugal",
+  "Romania",
+  "Slovakia",
+  "Slovenia",
+  "Spain",
+  "Sweden",
+];
+
 const shippingSchema = z.object({
   firstName: z.string().trim().min(1, "Enter your first name"),
   lastName: z.string().trim().min(1, "Enter your last name"),
@@ -28,7 +58,7 @@ const shippingSchema = z.object({
   address: z.string().trim().min(4, "Enter your street address"),
   city: z.string().trim().min(1, "Enter your city"),
   postalCode: z.string().trim().min(3, "Enter your postal code"),
-  country: z.string().trim().min(2, "Enter your country"),
+  country: z.string().trim().min(2, "Choose your country"),
   shippingMethod: z.enum(["standard", "express"]),
 });
 
@@ -103,15 +133,11 @@ function CheckoutPage() {
         className="flex min-h-[100dvh] items-center justify-center bg-background px-6 py-24"
       >
         <div className="max-w-md text-center">
-          <p className="font-mono text-xs tracking-[0.18em] uppercase text-muted-foreground">
-            Checkout
-          </p>
+          <p className="text-sm text-muted-foreground">Checkout</p>
           <h1 className="mt-3 font-serif text-3xl text-foreground">Your bag is empty</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Add garments from the permanent collection before proceeding to checkout.
-          </p>
+          <p className="mt-2 text-sm text-muted-foreground">Add a garment to check out.</p>
           <Button asChild variant="primary" className="mt-7">
-            <Link to="/collection">Explore the Collection</Link>
+            <Link to="/collection">Shop all garments</Link>
           </Button>
         </div>
       </main>
@@ -155,7 +181,7 @@ function CheckoutPage() {
             <div className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <Check className="size-4" aria-hidden="true" />
             </div>
-            <p className="font-mono text-xs tracking-[0.16em] uppercase">Order Confirmed</p>
+            <p className="text-sm">Demo order placed</p>
           </div>
 
           <h1 className="mt-5 font-serif text-3xl text-foreground sm:text-4xl">
@@ -164,11 +190,12 @@ function CheckoutPage() {
           <p className="mt-2 font-mono text-xs text-muted-foreground tabular-nums">
             Reference {confirmedOrder.orderNumber} · Total {formatPrice(confirmedOrder.total)}
           </p>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            This is a sample store: you haven&apos;t been charged and nothing will ship.
+          </p>
 
           <div className="mt-8 border-t border-border pt-6">
-            <p className="font-mono text-xs tracking-[0.14em] uppercase text-muted-foreground">
-              Delivery Address
-            </p>
+            <p className="text-sm text-muted-foreground">Delivery Address</p>
             <p className="mt-2 text-sm leading-relaxed text-foreground">
               {confirmedOrder.shipping.firstName} {confirmedOrder.shipping.lastName}
               <br />
@@ -181,7 +208,7 @@ function CheckoutPage() {
           </div>
 
           <div className="mt-6 border-t border-border pt-6">
-            <p className="font-mono text-xs tracking-[0.14em] uppercase text-muted-foreground mb-3">
+            <p className="text-sm text-muted-foreground mb-3">
               Garments ({confirmedOrder.items.reduce((s, i) => s + i.quantity, 0)})
             </p>
             <ul className="space-y-2 text-sm">
@@ -203,16 +230,62 @@ function CheckoutPage() {
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild variant="primary">
-              <Link to="/collection">Continue Exploring</Link>
+              <Link to="/collection">Keep shopping</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link to="/">Return Home</Link>
+              <Link to="/">Go to homepage</Link>
             </Button>
           </div>
         </div>
       </main>
     );
   }
+
+  const orderSummary = (
+    <>
+      <ul className="divide-y divide-border">
+        {items.map((item) => (
+          <li key={`${item.slug}-${item.size}`} className="flex gap-4 py-4 first:pt-0">
+            <div className="h-20 w-16 shrink-0 overflow-hidden rounded-sm bg-surface img-frame">
+              <img
+                src={item.image}
+                alt={item.name}
+                className="size-full object-cover"
+                width={64}
+                height={80}
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="font-serif text-base text-foreground truncate">{item.name}</p>
+              <p className="mt-0.5 font-mono text-xs text-muted-foreground">
+                {item.colorName} · {item.size} · Qty {item.quantity}
+              </p>
+            </div>
+            <span className="shrink-0 font-mono text-sm text-foreground tabular-nums">
+              {formatPrice(item.price * item.quantity)}
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-6 space-y-3 border-t border-border pt-5 text-sm">
+        <div className="flex justify-between">
+          <span className="text-muted-foreground">Subtotal</span>
+          <span className="font-mono text-foreground tabular-nums">{formatPrice(totalPrice)}</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-muted-foreground">Shipping</span>
+          <span className="font-mono text-foreground tabular-nums">
+            {shippingCost === 0 ? "Free" : formatPrice(shippingCost)}
+          </span>
+        </div>
+        <div className="flex justify-between border-t border-border pt-3 text-base font-medium">
+          <span className="text-foreground">Total</span>
+          <span className="font-mono text-foreground tabular-nums">{formatPrice(orderTotal)}</span>
+        </div>
+      </div>
+    </>
+  );
 
   return (
     <div className="min-h-screen bg-background">
@@ -222,34 +295,54 @@ function CheckoutPage() {
           <Link to="/" className="font-serif text-2xl tracking-[-0.02em] text-foreground">
             ComfortCo.
           </Link>
-          <span className="inline-flex items-center gap-1.5 font-mono text-xs tracking-[0.14em] uppercase text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
             <Lock className="size-3.5" aria-hidden="true" />
             Checkout
           </span>
         </div>
       </header>
 
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl px-6 py-12 md:py-16">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl px-6 py-6 md:py-16">
+        <details className="group mb-8 rounded-lg border border-border bg-surface-elevated lg:hidden">
+          <summary className="flex h-14 cursor-pointer list-none items-center justify-between px-4 text-sm text-foreground [&::-webkit-details-marker]:hidden">
+            <span className="inline-flex items-center gap-2">
+              Your order ({totalItems})
+              <ChevronDown
+                className="size-4 text-muted-foreground group-open:rotate-180"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+            </span>
+            <span className="font-medium tabular-nums">{formatPrice(orderTotal)}</span>
+          </summary>
+          <div className="border-t border-border p-4">{orderSummary}</div>
+        </details>
+
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left — Step Form */}
           <div className="lg:col-span-7">
             <nav aria-label="Checkout steps" className="mb-10 flex items-center gap-3">
               <span
-                className={`font-mono text-xs tracking-[0.14em] uppercase ${
+                className={`text-sm ${
                   step === "shipping" ? "text-foreground font-medium" : "text-muted-foreground"
                 }`}
               >
-                01. Shipping
+                1. Shipping
               </span>
               <span className="h-px w-8 bg-border" aria-hidden="true" />
               <span
-                className={`font-mono text-xs tracking-[0.14em] uppercase ${
+                className={`text-sm ${
                   step === "payment" ? "text-foreground font-medium" : "text-muted-foreground"
                 }`}
               >
-                02. Payment
+                2. Payment
               </span>
             </nav>
+
+            <p className="mb-8 rounded-md border border-border-strong bg-surface px-4 py-3 text-sm text-foreground">
+              This is a sample store. No payment is taken and nothing ships, so please use made-up
+              details.
+            </p>
 
             {step === "shipping" && (
               <form
@@ -257,14 +350,11 @@ function CheckoutPage() {
                 noValidate
                 className="space-y-6"
               >
-                <h1 className="font-serif text-3xl text-foreground">Shipping Details</h1>
+                <h1 className="font-serif text-3xl text-foreground">Shipping details</h1>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label
-                      htmlFor="firstName"
-                      className="mb-1.5 block font-mono text-xs uppercase tracking-[0.1em] text-foreground"
-                    >
+                    <label htmlFor="firstName" className="mb-1.5 block text-sm text-foreground">
                       First name
                     </label>
                     <input
@@ -274,7 +364,6 @@ function CheckoutPage() {
                       aria-describedby={
                         shippingForm.formState.errors.firstName ? "firstName-error" : undefined
                       }
-                      placeholder="Astrid"
                       className={inputBase}
                       {...shippingForm.register("firstName")}
                     />
@@ -290,10 +379,7 @@ function CheckoutPage() {
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="lastName"
-                      className="mb-1.5 block font-mono text-xs uppercase tracking-[0.1em] text-foreground"
-                    >
+                    <label htmlFor="lastName" className="mb-1.5 block text-sm text-foreground">
                       Last name
                     </label>
                     <input
@@ -303,7 +389,6 @@ function CheckoutPage() {
                       aria-describedby={
                         shippingForm.formState.errors.lastName ? "lastName-error" : undefined
                       }
-                      placeholder="Lindqvist"
                       className={inputBase}
                       {...shippingForm.register("lastName")}
                     />
@@ -320,10 +405,7 @@ function CheckoutPage() {
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="email"
-                    className="mb-1.5 block font-mono text-xs uppercase tracking-[0.1em] text-foreground"
-                  >
+                  <label htmlFor="email" className="mb-1.5 block text-sm text-foreground">
                     Email address
                   </label>
                   <input
@@ -334,7 +416,6 @@ function CheckoutPage() {
                     aria-describedby={
                       shippingForm.formState.errors.email ? "email-error" : undefined
                     }
-                    placeholder="name@example.com"
                     className={inputBase}
                     {...shippingForm.register("email")}
                   />
@@ -346,10 +427,7 @@ function CheckoutPage() {
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="address"
-                    className="mb-1.5 block font-mono text-xs uppercase tracking-[0.1em] text-foreground"
-                  >
+                  <label htmlFor="address" className="mb-1.5 block text-sm text-foreground">
                     Street address
                   </label>
                   <input
@@ -359,7 +437,6 @@ function CheckoutPage() {
                     aria-describedby={
                       shippingForm.formState.errors.address ? "address-error" : undefined
                     }
-                    placeholder="Götgatan 44"
                     className={inputBase}
                     {...shippingForm.register("address")}
                   />
@@ -372,10 +449,7 @@ function CheckoutPage() {
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div>
-                    <label
-                      htmlFor="city"
-                      className="mb-1.5 block font-mono text-xs uppercase tracking-[0.1em] text-foreground"
-                    >
+                    <label htmlFor="city" className="mb-1.5 block text-sm text-foreground">
                       City
                     </label>
                     <input
@@ -385,7 +459,6 @@ function CheckoutPage() {
                       aria-describedby={
                         shippingForm.formState.errors.city ? "city-error" : undefined
                       }
-                      placeholder="Stockholm"
                       className={inputBase}
                       {...shippingForm.register("city")}
                     />
@@ -397,10 +470,7 @@ function CheckoutPage() {
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="postalCode"
-                      className="mb-1.5 block font-mono text-xs uppercase tracking-[0.1em] text-foreground"
-                    >
+                    <label htmlFor="postalCode" className="mb-1.5 block text-sm text-foreground">
                       Postal code
                     </label>
                     <input
@@ -410,7 +480,6 @@ function CheckoutPage() {
                       aria-describedby={
                         shippingForm.formState.errors.postalCode ? "postalCode-error" : undefined
                       }
-                      placeholder="118 26"
                       className={inputBase}
                       {...shippingForm.register("postalCode")}
                     />
@@ -426,23 +495,24 @@ function CheckoutPage() {
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="country"
-                      className="mb-1.5 block font-mono text-xs uppercase tracking-[0.1em] text-foreground"
-                    >
+                    <label htmlFor="country" className="mb-1.5 block text-sm text-foreground">
                       Country
                     </label>
-                    <input
+                    <select
                       id="country"
                       autoComplete="country-name"
                       aria-invalid={shippingForm.formState.errors.country ? "true" : undefined}
                       aria-describedby={
                         shippingForm.formState.errors.country ? "country-error" : undefined
                       }
-                      placeholder="Sweden"
                       className={inputBase}
                       {...shippingForm.register("country")}
-                    />
+                    >
+                      <option value="">Choose…</option>
+                      {EU_COUNTRIES.map((country) => (
+                        <option key={country}>{country}</option>
+                      ))}
+                    </select>
                     {shippingForm.formState.errors.country && (
                       <p
                         id="country-error"
@@ -457,9 +527,7 @@ function CheckoutPage() {
 
                 {/* Shipping Method */}
                 <fieldset className="pt-2">
-                  <legend className="mb-3 font-mono text-xs uppercase tracking-[0.1em] text-foreground">
-                    Delivery Method
-                  </legend>
+                  <legend className="mb-3 text-sm text-foreground">Delivery Method</legend>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <label
                       className={`flex items-start justify-between gap-3 rounded-lg border p-4 cursor-pointer transition-colors ${
@@ -513,7 +581,7 @@ function CheckoutPage() {
 
                 <div className="pt-4">
                   <Button type="submit" variant="primary" size="lg">
-                    Continue to Payment
+                    Continue to payment
                   </Button>
                 </div>
               </form>
@@ -530,27 +598,23 @@ function CheckoutPage() {
                   <button
                     type="button"
                     onClick={() => setStep("shipping")}
-                    className="font-mono text-xs uppercase tracking-[0.12em] text-muted-foreground underline underline-offset-4 hover:text-foreground cursor-pointer"
+                    className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground cursor-pointer"
                   >
                     Edit shipping
                   </button>
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="nameOnCard"
-                    className="mb-1.5 block font-mono text-xs uppercase tracking-[0.1em] text-foreground"
-                  >
+                  <label htmlFor="nameOnCard" className="mb-1.5 block text-sm text-foreground">
                     Name on card
                   </label>
                   <input
                     id="nameOnCard"
-                    autoComplete="cc-name"
+                    autoComplete="off"
                     aria-invalid={paymentForm.formState.errors.nameOnCard ? "true" : undefined}
                     aria-describedby={
                       paymentForm.formState.errors.nameOnCard ? "nameOnCard-error" : undefined
                     }
-                    placeholder="Astrid Lindqvist"
                     className={inputBase}
                     {...paymentForm.register("nameOnCard")}
                   />
@@ -566,16 +630,13 @@ function CheckoutPage() {
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="cardNumber"
-                    className="mb-1.5 block font-mono text-xs uppercase tracking-[0.1em] text-foreground"
-                  >
+                  <label htmlFor="cardNumber" className="mb-1.5 block text-sm text-foreground">
                     Card number
                   </label>
                   <input
                     id="cardNumber"
                     inputMode="numeric"
-                    autoComplete="cc-number"
+                    autoComplete="off"
                     maxLength={23}
                     aria-invalid={paymentForm.formState.errors.cardNumber ? "true" : undefined}
                     aria-describedby={
@@ -598,16 +659,13 @@ function CheckoutPage() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label
-                      htmlFor="expiry"
-                      className="mb-1.5 block font-mono text-xs uppercase tracking-[0.1em] text-foreground"
-                    >
+                    <label htmlFor="expiry" className="mb-1.5 block text-sm text-foreground">
                       Expiry (MM / YY)
                     </label>
                     <input
                       id="expiry"
                       inputMode="numeric"
-                      autoComplete="cc-exp"
+                      autoComplete="off"
                       maxLength={7}
                       aria-invalid={paymentForm.formState.errors.expiry ? "true" : undefined}
                       aria-describedby={
@@ -625,16 +683,13 @@ function CheckoutPage() {
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="cvc"
-                      className="mb-1.5 block font-mono text-xs uppercase tracking-[0.1em] text-foreground"
-                    >
+                    <label htmlFor="cvc" className="mb-1.5 block text-sm text-foreground">
                       Security code
                     </label>
                     <input
                       id="cvc"
                       inputMode="numeric"
-                      autoComplete="cc-csc"
+                      autoComplete="off"
                       maxLength={4}
                       aria-invalid={paymentForm.formState.errors.cvc ? "true" : undefined}
                       aria-describedby={paymentForm.formState.errors.cvc ? "cvc-error" : undefined}
@@ -652,7 +707,7 @@ function CheckoutPage() {
 
                 <div className="pt-4">
                   <Button type="submit" variant="primary" size="lg">
-                    Place Order — {formatPrice(orderTotal)}
+                    Place demo order, {formatPrice(orderTotal)}
                   </Button>
                 </div>
               </form>
@@ -660,57 +715,13 @@ function CheckoutPage() {
           </div>
 
           {/* Right — Sticky Order Summary */}
-          <aside className="lg:col-span-5" aria-label="Order summary">
+          <aside className="hidden lg:col-span-5 lg:block" aria-label="Order summary">
             <div className="rounded-xl border border-border bg-surface-elevated p-6 lg:sticky lg:top-10">
-              <h2 className="font-mono text-xs tracking-[0.16em] uppercase text-muted-foreground mb-6 tabular-nums">
+              <h2 className="text-sm text-muted-foreground mb-6 tabular-nums">
                 Order Summary ({totalItems})
               </h2>
 
-              <ul className="divide-y divide-border">
-                {items.map((item) => (
-                  <li key={`${item.slug}-${item.size}`} className="flex gap-4 py-4 first:pt-0">
-                    <div className="h-20 w-16 shrink-0 overflow-hidden rounded-sm bg-surface img-frame">
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="size-full object-cover"
-                        width={64}
-                        height={80}
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-serif text-base text-foreground truncate">{item.name}</p>
-                      <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-                        {item.colorName} · {item.size} · Qty {item.quantity}
-                      </p>
-                    </div>
-                    <span className="shrink-0 font-mono text-sm text-foreground tabular-nums">
-                      {formatPrice(item.price * item.quantity)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-6 space-y-3 border-t border-border pt-5 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Subtotal</span>
-                  <span className="font-mono text-foreground tabular-nums">
-                    {formatPrice(totalPrice)}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Shipping</span>
-                  <span className="font-mono text-foreground tabular-nums">
-                    {shippingCost === 0 ? "Free" : formatPrice(shippingCost)}
-                  </span>
-                </div>
-                <div className="flex justify-between border-t border-border pt-3 text-base font-medium">
-                  <span className="text-foreground">Total</span>
-                  <span className="font-mono text-foreground tabular-nums">
-                    {formatPrice(orderTotal)}
-                  </span>
-                </div>
-              </div>
+              {orderSummary}
             </div>
           </aside>
         </div>

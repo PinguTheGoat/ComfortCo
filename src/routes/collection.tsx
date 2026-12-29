@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ProductCard } from "@/components/commerce/ProductCard";
 import { Reveal } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/button";
-import { PRODUCT_CATEGORIES, products } from "@/data/products";
+import { PRODUCT_CATEGORIES, products, searchProducts } from "@/data/products";
 
 interface CollectionSearchParams {
   search?: string;
@@ -61,22 +61,10 @@ function CollectionPage() {
   };
 
   const filteredProducts = useMemo(() => {
-    let result = [...products];
+    let result = [...searchProducts(currentSearch)];
 
     if (currentCategory && currentCategory !== "All") {
       result = result.filter((p) => p.category.toLowerCase() === currentCategory.toLowerCase());
-    }
-
-    if (currentSearch.trim()) {
-      const q = currentSearch.trim().toLowerCase();
-      result = result.filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.colorName.toLowerCase().includes(q) ||
-          p.material.toLowerCase().includes(q) ||
-          p.gsm.toLowerCase().includes(q) ||
-          p.sku.toLowerCase().includes(q),
-      );
     }
 
     switch (currentSort) {
@@ -114,25 +102,17 @@ function CollectionPage() {
     <div className="min-h-screen bg-background flex flex-col">
       <SiteHeader />
 
-      <main id="main-content" tabIndex={-1} className="flex-1 pt-28 pb-24 md:pt-36 md:pb-32">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-24 pb-24 md:pt-36 md:pb-32">
         <div className="mx-auto max-w-[1440px] px-6 md:px-12">
           {/* Header */}
           <div className="flex flex-col justify-between gap-6 border-b border-border pb-8 md:flex-row md:items-end">
             <div>
-              <p
-                role="status"
-                aria-live="polite"
-                className="font-mono text-xs tracking-[0.18em] uppercase text-muted-foreground tabular-nums"
-              >
-                Permanent Archive · {String(filteredProducts.length).padStart(2, "0")}{" "}
-                {filteredProducts.length === 1 ? "Garment" : "Garments"}
-              </p>
-              <h1 className="mt-3 font-serif text-4xl leading-[1.05] tracking-[-0.015em] text-foreground sm:text-5xl md:text-6xl">
-                The Collection
+              <h1 className="font-serif text-4xl leading-[1.05] tracking-[-0.015em] text-foreground sm:text-5xl md:text-6xl">
+                All garments
               </h1>
               <p className="mt-3 max-w-[54ch] text-base leading-relaxed text-muted-foreground text-pretty">
-                Eight seasonless garments knitted and tailored from GOTS-certified organic cotton in
-                northern Portugal.
+                Eight seasonless silhouettes in {products.length} colourways, knitted and tailored
+                from GOTS-certified organic cotton in northern Portugal.
               </p>
             </div>
 
@@ -151,10 +131,10 @@ function CollectionPage() {
           </div>
 
           {/* Filter & Sort Controls */}
-          <div className="mt-8 flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
+          <div className="mt-6 flex flex-col items-start justify-between gap-4 lg:mt-8 lg:flex-row lg:items-center">
             {/* Category Tabs with shared layoutId */}
             <div
-              className="flex flex-wrap items-center gap-1.5"
+              className="-mx-6 flex max-w-[100vw] items-center gap-1 overflow-x-auto px-6 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
               role="group"
               aria-label="Filter by garment category"
             >
@@ -166,7 +146,7 @@ function CollectionPage() {
                     type="button"
                     onClick={() => updateSearch({ category: cat === "All" ? undefined : cat })}
                     aria-pressed={isActive}
-                    className={`relative h-10 rounded-full px-4 font-mono text-xs tracking-[0.12em] uppercase transition-colors cursor-pointer ${
+                    className={`relative h-10 shrink-0 rounded-full px-4 text-sm transition-colors cursor-pointer ${
                       isActive
                         ? "text-primary-foreground"
                         : "text-muted-foreground hover:text-foreground"
@@ -187,8 +167,8 @@ function CollectionPage() {
             </div>
 
             {/* Search & Sort */}
-            <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center lg:w-auto">
-              <div className="relative flex-1 sm:w-64">
+            <div className="flex w-full items-center gap-3 lg:w-auto">
+              <div className="relative min-w-0 flex-1 sm:w-64">
                 <label htmlFor="collection-search" className="sr-only">
                   Filter collection by name, colourway, or GSM
                 </label>
@@ -202,7 +182,7 @@ function CollectionPage() {
                   type="search"
                   value={currentSearch}
                   onChange={(e) => updateSearch({ search: e.target.value || undefined })}
-                  placeholder="Filter by name, GSM, colour…"
+                  placeholder="Name, colour, GSM"
                   className="h-10 w-full rounded-md border border-input bg-surface-elevated pl-9 pr-9 text-base sm:text-sm text-foreground placeholder:text-muted-foreground"
                 />
                 {currentSearch && (
@@ -217,10 +197,10 @@ function CollectionPage() {
                 )}
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <label
                   htmlFor="collection-sort"
-                  className="font-mono text-xs tracking-[0.1em] uppercase text-muted-foreground"
+                  className="max-sm:sr-only text-sm text-muted-foreground"
                 >
                   Sort
                 </label>
@@ -230,7 +210,7 @@ function CollectionPage() {
                   onChange={(e) =>
                     updateSearch({ sort: e.target.value as CollectionSearchParams["sort"] })
                   }
-                  className="h-10 rounded-md border border-input bg-surface-elevated px-3 text-sm text-foreground cursor-pointer"
+                  className="h-10 w-32 rounded-md border border-input bg-surface-elevated px-3 text-sm text-foreground cursor-pointer sm:w-auto"
                 >
                   <option value="featured">Featured</option>
                   <option value="price-asc">Price: Low to High</option>
@@ -242,10 +222,13 @@ function CollectionPage() {
           </div>
 
           {/* Grid or Empty State */}
-          <div className="mt-12">
+          <p role="status" className="mt-6 text-sm text-muted-foreground tabular-nums">
+            {filteredProducts.length} {filteredProducts.length === 1 ? "garment" : "garments"}
+          </p>
+          <div className="mt-4">
             {filteredProducts.length === 0 ? (
               <div className="mx-auto max-w-md rounded-xl border border-border bg-surface-elevated px-6 py-16 text-center">
-                <h2 className="font-serif text-2xl text-foreground">No garments found</h2>
+                <h2 className="font-serif text-2xl text-foreground">Nothing matches</h2>
                 <p className="mt-2 text-sm text-muted-foreground">
                   {currentSearch.trim()
                     ? `No results for “${currentSearch.trim()}” in ${currentCategory}.`
@@ -256,7 +239,7 @@ function CollectionPage() {
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-8 sm:gap-y-12 lg:grid-cols-4">
                 {filteredProducts.map((product, index) => (
                   <Reveal key={product.sku} delay={Math.min(index, 3) * 0.05}>
                     <ProductCard product={product} />

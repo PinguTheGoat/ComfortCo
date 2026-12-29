@@ -11,6 +11,8 @@ export interface GarmentMeasurement {
 
 export interface Product {
   slug: string;
+  /** Shared by every colourway of the same silhouette. */
+  styleId: string;
   sku: string;
   name: string;
   category: ProductCategory;

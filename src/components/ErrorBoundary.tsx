@@ -34,9 +34,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       return (
         <main className="flex min-h-[100dvh] items-center justify-center bg-background px-6 py-24">
           <div className="max-w-md text-center">
-            <p className="font-mono text-xs tracking-[0.18em] uppercase text-muted-foreground">
-              Application Error
-            </p>
+            <p className="text-sm text-muted-foreground">Application Error</p>
             <h1 className="mt-3 font-serif text-3xl text-foreground">Unable to render this view</h1>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               {this.state.error?.message ||

@@ -19,7 +19,8 @@ function LenisGsapBridge() {
       lenis.raf(time * 1000);
     };
 
-    gsap.ticker.add(update);
+    // Prioritised: everything else on the ticker should read this frame's scroll
+    gsap.ticker.add(update, false, true);
     gsap.ticker.lagSmoothing(0);
 
     return () => {
@@ -53,7 +54,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
         autoRaf={false}
         options={{
           autoRaf: false,
-          lerp: 0.085,
+          lerp: 0.12,
           smoothWheel: true,
         }}
       >

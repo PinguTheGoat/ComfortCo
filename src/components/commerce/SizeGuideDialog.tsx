@@ -28,7 +28,7 @@ export function SizeGuideDialog({ product }: { product: Product }) {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="inline-flex items-center gap-1.5 font-mono text-xs tracking-[0.1em] uppercase text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground cursor-pointer"
         >
           <Ruler className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
           Size &amp; Fit Guide
@@ -41,16 +41,14 @@ export function SizeGuideDialog({ product }: { product: Product }) {
         </DialogHeader>
 
         <div className="mt-4 flex items-center justify-between">
-          <p className="font-mono text-xs uppercase tracking-[0.12em] text-muted-foreground">
-            Measured flat on table
-          </p>
+          <p className="text-sm text-muted-foreground">Measured flat on table</p>
           <div className="inline-flex rounded-md border border-border bg-surface p-0.5">
             {(["cm", "in"] as const).map((u) => (
               <button
                 key={u}
                 type="button"
                 onClick={() => setUnit(u)}
-                className={`rounded px-3 py-1 font-mono text-xs uppercase transition-colors cursor-pointer ${
+                className={`rounded px-3 py-1 text-sm transition-colors cursor-pointer ${
                   unit === u
                     ? "bg-background text-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground"
@@ -65,7 +63,7 @@ export function SizeGuideDialog({ product }: { product: Product }) {
         <div className="mt-4 overflow-x-auto rounded-md border border-border">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-border bg-surface/70 font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
+              <tr className="border-b border-border bg-surface/70 text-sm text-muted-foreground">
                 <th className="px-4 py-3 font-medium">Size</th>
                 {columns.map((col) => (
                   <th key={col} className="px-4 py-3 font-medium">

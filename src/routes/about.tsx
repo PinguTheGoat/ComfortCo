@@ -57,9 +57,6 @@ function AboutPage() {
         {/* Hero */}
         <section className="mx-auto max-w-[1440px] px-6 pb-20 md:px-12">
           <Reveal className="max-w-3xl">
-            <p className="font-mono text-xs tracking-[0.18em] uppercase text-muted-foreground">
-              Stockholm Design Studio · Guimarães Mills
-            </p>
             <h1 className="mt-4 font-serif text-4xl leading-[1.06] tracking-[-0.02em] text-foreground sm:text-6xl md:text-7xl text-balance">
               Conscious simplicity.
               <br />
@@ -94,19 +91,13 @@ function AboutPage() {
           <div className="mx-auto max-w-[1440px] px-6 md:px-12">
             <div className="mb-14 flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-end">
               <div>
-                <p className="font-mono text-xs tracking-[0.18em] uppercase text-muted-foreground">
-                  Supply Chain Transparency
-                </p>
                 <h2
                   id="traceability-heading"
                   className="mt-2 font-serif text-3xl text-foreground sm:text-4xl"
                 >
-                  Four-Stage Provenance Ledger
+                  From field to finished garment
                 </h2>
               </div>
-              <p className="font-mono text-xs tracking-[0.12em] uppercase text-muted-foreground">
-                Batch 07 · Verified
-              </p>
             </div>
 
             <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
@@ -117,9 +108,7 @@ function AboutPage() {
                   className="rounded-lg border border-border bg-background p-8"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs tracking-[0.16em] uppercase text-primary">
-                      {item.step}
-                    </span>
+                    <span className="text-sm text-primary">{item.step}</span>
                     <span className="font-mono text-xs text-muted-foreground">{item.location}</span>
                   </div>
                   <h3 className="mt-4 font-serif text-2xl text-foreground">{item.title}</h3>
@@ -135,13 +124,11 @@ function AboutPage() {
         {/* Permanent Collection Manifesto */}
         <section
           id="sustainability"
+          data-tone="ink"
           className="bg-surface-dark px-6 py-24 text-surface-dark-foreground md:px-12 md:py-32"
         >
           <div className="mx-auto max-w-3xl text-center">
             <Reveal>
-              <p className="font-mono text-xs tracking-[0.18em] uppercase text-surface-dark-muted">
-                The Permanent Wardrobe Principle
-              </p>
               <h2 className="mt-5 font-serif text-3xl leading-[1.18] text-surface-dark-foreground sm:text-5xl text-balance">
                 “The most sustainable garment is the one already in your closet. The second most
                 sustainable is made to outlast ten winters.”
@@ -153,7 +140,7 @@ function AboutPage() {
               <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
                 <Button asChild variant="primary" size="lg">
                   <Link to="/collection">
-                    Explore the Collection
+                    Shop all garments
                     <ArrowRight data-icon="inline-end" aria-hidden="true" />
                   </Link>
                 </Button>
@@ -163,7 +150,7 @@ function AboutPage() {
                   size="lg"
                   className="border-surface-dark-foreground/30 text-surface-dark-foreground hover:bg-surface-dark-elevated hover:text-surface-dark-foreground"
                 >
-                  <Link to="/journal">Read The Journal</Link>
+                  <Link to="/journal">Read the journal</Link>
                 </Button>
               </div>
             </Reveal>

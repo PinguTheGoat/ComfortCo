@@ -1,29 +1,47 @@
 import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { createContactShadowTexture, createCottonTextures } from "./createCottonTextures";
-import { GARMENT_CHAPTERS } from "./textileChapters";
+import type { GarmentPose } from "./garmentPose";
+import { markShirtReady } from "@/lib/shirtReady";
 import heroTexture from "@/assets/hero-texture.jpg";
+
+/** World-space width to keep visible around the shirt on narrow screens. */
+const SHIRT_FRAME_WIDTH = 2.05;
+
+const MAX_PIXEL_RATIO = 1.75;
+/** Below this frame rate the canvas trades resolution for smoothness. */
+const MIN_FPS = 50;
+
+/** Share of the remaining distance to cover this frame, equal at any refresh rate. */
+const damp = (speed: number, delta: number) => 1 - Math.exp(-speed * delta);
 
 interface GarmentShirtCanvasProps {
   scrollProgressRef: React.RefObject<number>;
   manualColorIndex: number | null;
+  /** Poses to move through; keep the reference stable. */
+  chapters: GarmentPose[];
   className?: string;
 }
 
 export function GarmentShirtCanvas({
   scrollProgressRef,
   manualColorIndex,
+  chapters,
   className = "",
 }: GarmentShirtCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const manualIndexRef = useRef<number | null>(manualColorIndex);
+  /** Redraws once when the animation loop is off (reduced motion). */
+  const renderStillRef = useRef<(() => void) | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
     manualIndexRef.current = manualColorIndex;
+    renderStillRef.current?.();
   }, [manualColorIndex]);
 
   useEffect(() => {
@@ -40,11 +58,13 @@ export function GarmentShirtCanvas({
         powerPreference: "high-performance",
       });
     } catch {
+      markShirtReady();
       setWebglFailed(true);
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    let pixelRatio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
+    renderer.setPixelRatio(pixelRatio);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.06;
     renderer.setClearColor(0x000000, 0);
@@ -56,7 +76,7 @@ export function GarmentShirtCanvas({
     renderer.setSize(width, height, false);
 
     const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 40);
-    camera.position.set(...GARMENT_CHAPTERS[0].camPos);
+    camera.position.set(...chapters[0].camPos);
 
     // Studio IBL environment
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -113,12 +133,9 @@ export function GarmentShirtCanvas({
           if (child instanceof THREE.Mesh) {
             const origMat = child.material as THREE.MeshStandardMaterial | undefined;
             const fabricMat = new THREE.MeshPhysicalMaterial({
-              color: new THREE.Color(GARMENT_CHAPTERS[0].colorHex),
+              color: new THREE.Color(chapters[0].colorHex),
               normalMap: origMat?.normalMap ?? null,
-              normalScale: new THREE.Vector2(
-                GARMENT_CHAPTERS[0].normalScale,
-                GARMENT_CHAPTERS[0].normalScale,
-              ),
+              normalScale: new THREE.Vector2(chapters[0].normalScale, chapters[0].normalScale),
               aoMap: origMat?.aoMap ?? origMat?.map ?? null,
               aoMapIntensity: 0.82,
               roughnessMap: cottonTextures.roughnessMap,
@@ -126,7 +143,7 @@ export function GarmentShirtCanvas({
               metalness: 0.0,
               sheen: 0.9,
               sheenRoughness: 0.62,
-              sheenColor: new THREE.Color(GARMENT_CHAPTERS[0].sheenHex),
+              sheenColor: new THREE.Color(chapters[0].sheenHex),
               side: THREE.DoubleSide,
             });
             child.material = fabricMat;
@@ -152,23 +169,23 @@ export function GarmentShirtCanvas({
         );
 
         shirtPivot.add(model);
-        if (reducedMotion) {
-          renderer.render(scene, camera);
-        }
+        // Draw once now, so shader compilation is over before the intro lifts
+        renderer.render(scene, camera);
+        markShirtReady();
       },
       undefined,
       () => {
         if (!disposed) setWebglFailed(true);
+        markShirtReady();
       },
     );
 
     // Pre-allocated interpolation state (zero GC inside render loop)
-    const chapterColors = GARMENT_CHAPTERS.map((c) => new THREE.Color(c.colorHex));
-    const chapterSheens = GARMENT_CHAPTERS.map((c) => new THREE.Color(c.sheenHex));
+    const chapterColors = chapters.map((c) => new THREE.Color(c.colorHex));
+    const chapterSheens = chapters.map((c) => new THREE.Color(c.sheenHex));
     const currentColor = new THREE.Color().copy(chapterColors[0]);
     const currentSheen = new THREE.Color().copy(chapterSheens[0]);
     const targetCamPos = new THREE.Vector3();
-    const currentCamTarget = new THREE.Vector3(...GARMENT_CHAPTERS[0].camTarget);
     const targetCamTarget = new THREE.Vector3();
 
     let smoothedProgress = scrollProgressRef.current ?? 0;
@@ -184,35 +201,38 @@ export function GarmentShirtCanvas({
     const timer = new THREE.Timer();
     timer.connect(document);
 
-    const renderFrame = (elapsed: number) => {
+    const renderFrame = (elapsed: number, delta = 1 / 60) => {
       const targetProgress = THREE.MathUtils.clamp(scrollProgressRef.current ?? 0, 0, 1);
       smoothedProgress = reducedMotion
         ? targetProgress
-        : THREE.MathUtils.lerp(smoothedProgress, targetProgress, 0.08);
+        : THREE.MathUtils.lerp(smoothedProgress, targetProgress, damp(14, delta));
 
       if (!isDragging) {
-        dragYaw += dragVelocity;
-        dragVelocity *= 0.92;
+        dragYaw += dragVelocity * delta * 60;
+        dragVelocity *= Math.exp(-5 * delta);
       }
 
-      dampedHoverX = THREE.MathUtils.lerp(dampedHoverX, hoverX, 0.06);
-      dampedHoverY = THREE.MathUtils.lerp(dampedHoverY, hoverY, 0.06);
+      dampedHoverX = THREE.MathUtils.lerp(dampedHoverX, hoverX, damp(4, delta));
+      dampedHoverY = THREE.MathUtils.lerp(dampedHoverY, hoverY, damp(4, delta));
 
-      const scaled = smoothedProgress * (GARMENT_CHAPTERS.length - 1);
-      const idx0 = Math.min(Math.floor(scaled), GARMENT_CHAPTERS.length - 2);
+      const scaled = smoothedProgress * (chapters.length - 1);
+      const idx0 = Math.min(Math.floor(scaled), chapters.length - 2);
       const idx1 = idx0 + 1;
-      const alpha = scaled - idx0;
+      // Ease between chapters so each pose and colour holds while its card is centred.
+      const alpha = THREE.MathUtils.smoothstep(scaled - idx0, 0.15, 0.85);
 
-      const ch0 = GARMENT_CHAPTERS[idx0];
-      const ch1 = GARMENT_CHAPTERS[idx1];
+      const ch0 = chapters[idx0];
+      const ch1 = chapters[idx1];
 
       const manualIdx = manualIndexRef.current;
       let activeNormalScale = THREE.MathUtils.lerp(ch0.normalScale, ch1.normalScale, alpha);
 
-      if (manualIdx !== null && GARMENT_CHAPTERS[manualIdx]) {
-        currentColor.lerp(chapterColors[manualIdx], reducedMotion ? 1 : 0.12);
-        currentSheen.lerp(chapterSheens[manualIdx], reducedMotion ? 1 : 0.12);
-        activeNormalScale = GARMENT_CHAPTERS[manualIdx].normalScale;
+      if (manualIdx !== null && chapters[manualIdx]) {
+        // Time-based, so the change takes the same moment at any frame rate
+        const fade = reducedMotion ? 1 : damp(8, delta);
+        currentColor.lerp(chapterColors[manualIdx], fade);
+        currentSheen.lerp(chapterSheens[manualIdx], fade);
+        activeNormalScale = chapters[manualIdx].normalScale;
       } else {
         currentColor.copy(chapterColors[idx0]).lerp(chapterColors[idx1], alpha);
         currentSheen.copy(chapterSheens[idx0]).lerp(chapterSheens[idx1], alpha);
@@ -232,17 +252,25 @@ export function GarmentShirtCanvas({
       const floatY = (reducedMotion ? 0 : Math.sin(elapsed * 1.15) * 0.028) - 0.06;
       const idleSway = reducedMotion ? 0 : Math.sin(elapsed * 0.55) * 0.08;
 
-      shirtPivot.position.x = THREE.MathUtils.lerp(shirtPivot.position.x, targetX, 0.08);
+      shirtPivot.position.x = targetX;
       shirtPivot.position.y = floatY;
       shirtPivot.rotation.y = targetRotY + dragYaw + idleSway + dampedHoverX * 0.14;
       shirtPivot.rotation.x = targetRotX + dampedHoverY * 0.08;
 
       shadowPlane.position.x = shirtPivot.position.x;
 
+      // Tall, narrow frames need the camera further back to keep the sleeves in shot
+      // and upright tablets need room above it for the colour name.
+      const isUprightTablet = container.clientWidth >= 700 && camera.aspect < 1.25;
+      const pullBack = isUprightTablet
+        ? 1.5
+        : isWide
+          ? 1
+          : Math.max(1.1, SHIRT_FRAME_WIDTH / camera.aspect / 2.77);
       targetCamPos.set(
         THREE.MathUtils.lerp(ch0.camPos[0], ch1.camPos[0], alpha),
         THREE.MathUtils.lerp(ch0.camPos[1], ch1.camPos[1], alpha),
-        THREE.MathUtils.lerp(ch0.camPos[2], ch1.camPos[2], alpha) + (isWide ? 0 : 0.45),
+        THREE.MathUtils.lerp(ch0.camPos[2], ch1.camPos[2], alpha) * pullBack,
       );
       targetCamTarget.set(
         isWide ? THREE.MathUtils.lerp(ch0.camTarget[0], ch1.camTarget[0], alpha) : 0,
@@ -250,26 +278,43 @@ export function GarmentShirtCanvas({
         THREE.MathUtils.lerp(ch0.camTarget[2], ch1.camTarget[2], alpha),
       );
 
-      camera.position.lerp(targetCamPos, reducedMotion ? 1 : 0.075);
-      currentCamTarget.lerp(targetCamTarget, reducedMotion ? 1 : 0.075);
-      camera.lookAt(currentCamTarget);
+      // Follows directly: progress is already smoothed, and a second lag reads as jank
+      camera.position.copy(targetCamPos);
+      camera.lookAt(targetCamTarget);
 
       renderer.render(scene, camera);
     };
 
     renderFrame(0);
+    renderStillRef.current = () => {
+      if (reducedMotion) renderFrame(0);
+    };
 
     let isVisible = true;
+    let slowFrames = 0;
+
+    // Shares GSAP's ticker with Lenis, so each frame draws the scroll position it shows
+    const tick = () => {
+      timer.update();
+      const delta = Math.min(timer.getDelta(), 0.1);
+      renderFrame(timer.getElapsed(), delta);
+
+      if (pixelRatio <= 1 || physicalMaterials.length === 0) return;
+      slowFrames = delta > 1 / MIN_FPS ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+      if (slowFrames > 30) {
+        slowFrames = 0;
+        pixelRatio = Math.max(1, pixelRatio - 0.25);
+        renderer.setPixelRatio(pixelRatio);
+      }
+    };
+
     const startLoop = () => {
       if (reducedMotion || !isVisible) return;
-      renderer.setAnimationLoop(() => {
-        timer.update();
-        renderFrame(timer.getElapsed());
-      });
+      gsap.ticker.add(tick);
     };
 
     const stopLoop = () => {
-      renderer.setAnimationLoop(null);
+      gsap.ticker.remove(tick);
     };
 
     startLoop();
@@ -353,6 +398,7 @@ export function GarmentShirtCanvas({
 
     return () => {
       disposed = true;
+      renderStillRef.current = null;
       stopLoop();
       observer.disconnect();
       resizeObserver.disconnect();
@@ -382,7 +428,7 @@ export function GarmentShirtCanvas({
       envTarget.dispose();
       renderer.dispose();
     };
-  }, [scrollProgressRef]);
+  }, [scrollProgressRef, chapters]);
 
   if (webglFailed) {
     return (

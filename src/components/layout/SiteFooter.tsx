@@ -27,7 +27,7 @@ export function SiteFooter() {
   };
 
   return (
-    <footer className="bg-surface-dark text-surface-dark-foreground">
+    <footer data-tone="ink" className="bg-surface-dark text-surface-dark-foreground">
       <div className="mx-auto max-w-[1440px] px-6 py-16 md:px-12 md:py-24">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           {/* Brand & Dispatch */}
@@ -44,9 +44,7 @@ export function SiteFooter() {
             </p>
 
             <div className="mt-8 max-w-sm">
-              <p className="font-mono text-xs tracking-[0.16em] uppercase text-surface-dark-muted mb-3">
-                Quarterly Atelier Dispatch
-              </p>
+              <p className="text-sm text-surface-dark-muted mb-3">Newsletter</p>
               {subscribed ? (
                 <div
                   role="status"
@@ -56,12 +54,14 @@ export function SiteFooter() {
                     className="size-4 shrink-0 text-surface-dark-foreground"
                     aria-hidden="true"
                   />
-                  <span>Subscribed. You will receive our next restock &amp; textile note.</span>
+                  <span>
+                    Thanks for trying it. This is a sample store, so your email was not saved.
+                  </span>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} noValidate>
                   <label htmlFor="footer-dispatch-email" className="sr-only">
-                    Email address for quarterly atelier dispatch
+                    Email address for our newsletter
                   </label>
                   <div className="flex flex-col gap-2.5 sm:flex-row">
                     <input
@@ -76,12 +76,15 @@ export function SiteFooter() {
                       aria-invalid={error ? "true" : undefined}
                       aria-describedby={error ? "footer-dispatch-error" : undefined}
                       placeholder="name@example.com"
-                      className="h-11 flex-1 rounded-md border border-surface-dark-foreground/25 bg-surface-dark-elevated px-3.5 text-base sm:text-sm text-surface-dark-foreground placeholder:text-surface-dark-muted"
+                      className="h-11 rounded-md sm:flex-1 border border-surface-dark-foreground/25 bg-surface-dark-elevated px-3.5 text-base sm:text-sm text-surface-dark-foreground placeholder:text-surface-dark-muted"
                     />
                     <Button type="submit" variant="primary" size="lg">
                       Subscribe
                     </Button>
                   </div>
+                  <p className="mt-2 text-xs text-surface-dark-muted">
+                    Sample store: this form doesn&apos;t send or save anything.
+                  </p>
                   {error && (
                     <p
                       id="footer-dispatch-error"
@@ -99,16 +102,14 @@ export function SiteFooter() {
           {/* Navigation Columns */}
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7 lg:ps-12">
             <div>
-              <p className="font-mono text-xs tracking-[0.16em] uppercase text-surface-dark-muted mb-4">
-                Collection
-              </p>
+              <p className="text-sm text-surface-dark-muted mb-4">Collection</p>
               <ul className="flex flex-col gap-3 text-sm">
                 <li>
                   <Link
                     to="/collection"
                     className="text-surface-dark-foreground/90 transition-colors hover:text-surface-dark-foreground hover:underline underline-offset-4"
                   >
-                    All Garments
+                    All garments
                   </Link>
                 </li>
                 <li>
@@ -151,16 +152,14 @@ export function SiteFooter() {
             </div>
 
             <div>
-              <p className="font-mono text-xs tracking-[0.16em] uppercase text-surface-dark-muted mb-4">
-                House
-              </p>
+              <p className="text-sm text-surface-dark-muted mb-4">About</p>
               <ul className="flex flex-col gap-3 text-sm">
                 <li>
                   <Link
                     to="/about"
                     className="text-surface-dark-foreground/90 transition-colors hover:text-surface-dark-foreground hover:underline underline-offset-4"
                   >
-                    Guimarães Atelier
+                    Our mills
                   </Link>
                 </li>
                 <li>
@@ -168,7 +167,7 @@ export function SiteFooter() {
                     to="/journal"
                     className="text-surface-dark-foreground/90 transition-colors hover:text-surface-dark-foreground hover:underline underline-offset-4"
                   >
-                    The Journal
+                    Journal
                   </Link>
                 </li>
                 <li>
@@ -177,24 +176,22 @@ export function SiteFooter() {
                     params={{ slug: "washing-less-garment-care" }}
                     className="text-surface-dark-foreground/90 transition-colors hover:text-surface-dark-foreground hover:underline underline-offset-4"
                   >
-                    Garment Care
+                    Garment care
                   </Link>
                 </li>
                 <li>
-                  <a
-                    href="mailto:care@comfortco.com"
+                  <Link
+                    to="/returns"
                     className="text-surface-dark-foreground/90 transition-colors hover:text-surface-dark-foreground hover:underline underline-offset-4"
                   >
-                    Customer Care
-                  </a>
+                    Shipping and returns
+                  </Link>
                 </li>
               </ul>
             </div>
 
             <div>
-              <p className="font-mono text-xs tracking-[0.16em] uppercase text-surface-dark-muted mb-4">
-                Studios
-              </p>
+              <p className="text-sm text-surface-dark-muted mb-4">Studios</p>
               <div className="flex flex-col gap-4 text-sm text-surface-dark-muted">
                 <div>
                   <p className="text-surface-dark-foreground">Stockholm</p>
@@ -210,12 +207,22 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-surface-dark-foreground/15 pt-8 sm:flex-row sm:items-center">
-          <p className="font-mono text-xs tracking-[0.12em] uppercase text-surface-dark-muted">
-            © {new Date().getFullYear()} ComfortCo. GOTS-Certified Organic Essentials.
-          </p>
-          <p className="font-mono text-xs tracking-[0.12em] uppercase text-surface-dark-muted">
-            Batch 07 · Europe
-          </p>
+          <p className="text-sm text-surface-dark-muted">© {new Date().getFullYear()} ComfortCo.</p>
+          <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-surface-dark-muted">
+            <Link
+              to="/privacy"
+              className="text-surface-dark-foreground/90 transition-colors hover:text-surface-dark-foreground hover:underline underline-offset-4"
+            >
+              Privacy
+            </Link>
+            <Link
+              to="/terms"
+              className="text-surface-dark-foreground/90 transition-colors hover:text-surface-dark-foreground hover:underline underline-offset-4"
+            >
+              Terms
+            </Link>
+            <span>A sample store</span>
+          </div>
         </div>
       </div>
     </footer>

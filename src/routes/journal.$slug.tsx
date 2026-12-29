@@ -46,12 +46,9 @@ function JournalArticleRoute() {
           className="flex flex-1 items-center justify-center px-6 py-32"
         >
           <div className="max-w-md text-center">
-            <p className="font-mono text-xs tracking-[0.18em] uppercase text-muted-foreground">
-              Journal Archive
-            </p>
-            <h1 className="mt-3 font-serif text-4xl text-foreground">Dispatch not found</h1>
+            <h1 className="mt-3 font-serif text-4xl text-foreground">Article not found</h1>
             <p className="mt-3 text-base text-muted-foreground">
-              The essay you requested could not be found. Explore all dispatches in our journal.
+              We could not find that article. See everything in the journal.
             </p>
             <Button asChild variant="primary" className="mt-7">
               <Link to="/journal">Return to Journal</Link>
@@ -90,13 +87,13 @@ function JournalArticleRoute() {
           <div className="mx-auto max-w-3xl">
             <Link
               to="/journal"
-              className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.12em] uppercase text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               <ArrowLeft className="size-3.5" aria-hidden="true" />
-              All Dispatches
+              All articles
             </Link>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3 font-mono text-xs tracking-[0.14em] uppercase text-muted-foreground">
+            <div className="mt-8 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
               <span>{article.category}</span>
               <span aria-hidden="true">·</span>
               <span>{article.date}</span>
@@ -112,7 +109,7 @@ function JournalArticleRoute() {
               {article.subtitle}
             </p>
 
-            <p className="mt-6 border-t border-border pt-4 font-mono text-xs tracking-[0.1em] uppercase text-muted-foreground">
+            <p className="mt-6 border-t border-border pt-4 text-sm text-muted-foreground">
               By {article.author}
             </p>
           </div>
@@ -164,16 +161,13 @@ function JournalArticleRoute() {
               aria-labelledby="article-garments-heading"
               className="mx-auto mt-20 max-w-4xl border-t border-border pt-14"
             >
-              <p className="font-mono text-xs tracking-[0.16em] uppercase text-muted-foreground">
-                Mentioned in this dispatch
-              </p>
               <h2
                 id="article-garments-heading"
                 className="mt-2 font-serif text-3xl text-foreground"
               >
-                Garments from the study
+                Garments in this article
               </h2>
-              <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2">
+              <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-8">
                 {relatedProducts.map((product) => (
                   <ProductCard key={product.sku} product={product} />
                 ))}
@@ -184,9 +178,7 @@ function JournalArticleRoute() {
           {/* Next Dispatch */}
           {nextArticle && nextArticle.slug !== article.slug && (
             <div className="mx-auto mt-20 max-w-4xl border-t border-border pt-10">
-              <p className="font-mono text-xs tracking-[0.16em] uppercase text-muted-foreground">
-                Next Dispatch
-              </p>
+              <p className="text-sm text-muted-foreground">Next article</p>
               <Link
                 to="/journal/$slug"
                 params={{ slug: nextArticle.slug }}

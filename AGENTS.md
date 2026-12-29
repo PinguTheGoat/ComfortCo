@@ -28,15 +28,17 @@ ComfortCo — a Scandinavian quiet-luxury e-commerce storefront for GOTS-certifi
 
 - `src/assets/` — static garment photography and editorial imagery
 - `src/components/ui/` — Radix-backed UI primitives
-- `src/components/layout/` — `SiteHeader`, `SiteFooter`, `RouteFocusManager`, `RouteErrorView`
-- `src/components/sections/` — homepage & editorial bands (`TextileScrollStage`, etc.)
+- `src/components/layout/` — `SiteHeader`, `SiteFooter`, `SitePreloader` (homepage intro), `PolicyPage`, `RouteFocusManager`, `RouteErrorView`
+- `src/components/home/` — homepage: `ShirtStage` (scroll-driven 3D tee), `shirtScenes`, `WeightPicker`, `PageBackdrop`
 - `src/components/commerce/` — `ProductCard`, `ProductDetailView`, `CartDrawer`, `SizeGuideDialog`
-- `src/components/three/` — Three.js 3D sculptural textile canvas & procedural textures
+- `src/components/three/` — `GarmentShirtCanvas` (Three.js tee) & procedural textures
 - `src/components/motion/` — `SmoothScrollProvider`, `Reveal`
 - `src/constants/` — app metadata, routes, currency & shipping constants
 - `src/contexts/` — `CartContext` & `cart-context`
 - `src/data/` — permanent collection catalog (`products.ts`) and editorial essays (`journal.ts`)
-- `src/routes/` — TanStack Router file routes (`/`, `/collection`, `/product/$slug`, `/about`, `/journal`, `/journal/$slug`, `/checkout`)
+- `src/routes/` — TanStack Router file routes (`/`, `/collection`, `/product/$slug`, `/about`, `/journal`, `/journal/$slug`, `/checkout`, `/returns`, `/privacy`, `/terms`)
+- `src/lib/tone.ts` — page tones: `data-tone` on `<html>` recolours the site to match the garment in view
+- `scripts/link-previews.ts` — runs after the build; writes per-product share previews
 - `src/types/` — shared TypeScript interfaces
 
 ## Conventions
@@ -44,3 +46,4 @@ ComfortCo — a Scandinavian quiet-luxury e-commerce storefront for GOTS-certifi
 - Components in `PascalCase`, hooks/utils in `camelCase`, constants in `SCREAMING_SNAKE_CASE`.
 - Use OKLCH semantic tokens from `src/styles.css` rather than raw color values.
 - Respect `prefers-reduced-motion` across all CSS, Motion, GSAP, Lenis, and Three.js animations.
+- Fade page tones with opacity (`PageBackdrop`), never by transitioning the colour variables: that restyles the whole document every frame.

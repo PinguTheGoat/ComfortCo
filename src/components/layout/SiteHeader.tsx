@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useMotionValueEvent, useScroll } from "motion/react";
 import { ArrowRight, Menu, Search, ShoppingBag } from "lucide-react";
 import { useCart } from "@/contexts/cart-context";
-import { products } from "@/data/products";
+import { products, searchProducts } from "@/data/products";
 import { journalArticles } from "@/data/journal";
 import { formatPrice } from "@/constants";
 import {
@@ -24,7 +24,12 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-export function SiteHeader() {
+interface SiteHeaderProps {
+  /** Keeps the bar clear so full-screen content shows through it. */
+  transparent?: boolean;
+}
+
+export function SiteHeader({ transparent = false }: SiteHeaderProps) {
   const { totalItems, openCart } = useCart();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -45,13 +50,7 @@ export function SiteHeader() {
       };
     }
     return {
-      garments: products.filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.colorName.toLowerCase().includes(q) ||
-          p.material.toLowerCase().includes(q) ||
-          p.sku.toLowerCase().includes(q),
-      ),
+      garments: searchProducts(q),
       essays: journalArticles.filter(
         (a) => a.title.toLowerCase().includes(q) || a.category.toLowerCase().includes(q),
       ),
@@ -68,10 +67,10 @@ export function SiteHeader() {
       </a>
 
       <header
-        className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color] duration-200 ${
-          scrolled
+        className={`tone-fade fixed inset-x-0 top-0 z-40 transition-[background-color,border-color] duration-200 ${
+          scrolled && !transparent
             ? "border-b border-border bg-background/92 backdrop-blur-md"
-            : "border-b border-transparent bg-background/75 backdrop-blur-sm"
+            : "border-b border-transparent"
         }`}
       >
         <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-6 md:px-12">
@@ -79,21 +78,21 @@ export function SiteHeader() {
           <nav aria-label="Primary" className="hidden md:flex items-center gap-8">
             <Link
               to="/collection"
-              className="font-mono text-xs tracking-[0.14em] uppercase text-muted-foreground transition-colors hover:text-foreground"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
               activeProps={{ className: "text-foreground underline underline-offset-4" }}
             >
-              Collection
+              Shop
             </Link>
             <Link
               to="/about"
-              className="font-mono text-xs tracking-[0.14em] uppercase text-muted-foreground transition-colors hover:text-foreground"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
               activeProps={{ className: "text-foreground underline underline-offset-4" }}
             >
-              Atelier
+              Our mills
             </Link>
             <Link
               to="/journal"
-              className="font-mono text-xs tracking-[0.14em] uppercase text-muted-foreground transition-colors hover:text-foreground"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
               activeProps={{ className: "text-foreground underline underline-offset-4" }}
             >
               Journal
@@ -128,14 +127,14 @@ export function SiteHeader() {
                       onClick={() => setMobileOpen(false)}
                       className="py-3 font-serif text-3xl text-foreground transition-colors hover:text-primary"
                     >
-                      Collection
+                      Shop
                     </Link>
                     <Link
                       to="/about"
                       onClick={() => setMobileOpen(false)}
                       className="py-3 font-serif text-3xl text-foreground transition-colors hover:text-primary"
                     >
-                      Atelier
+                      Our mills
                     </Link>
                     <Link
                       to="/journal"
@@ -154,14 +153,11 @@ export function SiteHeader() {
                       setMobileOpen(false);
                       setSearchOpen(true);
                     }}
-                    className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.14em] uppercase text-foreground cursor-pointer"
+                    className="inline-flex items-center gap-2 text-sm text-foreground cursor-pointer"
                   >
                     <Search className="size-4" strokeWidth={1.5} aria-hidden="true" />
-                    Search Archive
+                    Search
                   </button>
-                  <span className="font-mono text-[11px] tracking-[0.14em] uppercase text-muted-foreground">
-                    Stockholm
-                  </span>
                 </div>
               </SheetContent>
             </Sheet>
@@ -170,6 +166,7 @@ export function SiteHeader() {
           {/* Center Wordmark */}
           <Link
             to="/"
+            data-site-logo
             className="font-serif text-2xl tracking-[-0.02em] text-foreground transition-opacity hover:opacity-80"
           >
             ComfortCo.
@@ -185,17 +182,14 @@ export function SiteHeader() {
                   className="inline-flex h-10 items-center gap-2 rounded-md px-2.5 text-muted-foreground transition-colors hover:bg-surface hover:text-foreground cursor-pointer"
                 >
                   <Search className="size-4" strokeWidth={1.5} aria-hidden="true" />
-                  <span className="hidden sm:inline font-mono text-xs tracking-[0.12em] uppercase">
-                    Search
-                  </span>
+                  <span className="hidden sm:inline text-sm">Search</span>
                 </button>
               </DialogTrigger>
               <DialogContent className="max-w-xl">
                 <DialogHeader>
-                  <DialogTitle>Search Archive</DialogTitle>
+                  <DialogTitle>Search</DialogTitle>
                   <DialogDescription>
-                    Filter permanent silhouettes by name, GSM weight, colourway, or read journal
-                    dispatches.
+                    Find garments by name, colour or fabric weight, or look up a journal article.
                   </DialogDescription>
                 </DialogHeader>
 
@@ -214,7 +208,7 @@ export function SiteHeader() {
                       type="search"
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
-                      placeholder="e.g. 380 GSM, Deep Moss, Overshirt…"
+                      placeholder="Try “green hoodie” or “380 GSM”"
                       className="h-11 w-full rounded-md border border-input bg-surface-elevated pl-10 pr-4 text-base sm:text-sm text-foreground placeholder:text-muted-foreground"
                     />
                   </div>
@@ -222,7 +216,7 @@ export function SiteHeader() {
 
                 <div className="mt-6 space-y-6">
                   <div>
-                    <p className="font-mono text-[11px] tracking-[0.16em] uppercase text-muted-foreground mb-3">
+                    <p className="text-xs text-muted-foreground mb-3">
                       Garments ({searchResults.garments.length})
                     </p>
                     {searchResults.garments.length === 0 ? (
@@ -266,9 +260,7 @@ export function SiteHeader() {
 
                   {searchResults.essays.length > 0 && (
                     <div>
-                      <p className="font-mono text-[11px] tracking-[0.16em] uppercase text-muted-foreground mb-2">
-                        Journal Dispatches
-                      </p>
+                      <p className="text-xs text-muted-foreground mb-2">Journal</p>
                       <ul className="space-y-1">
                         {searchResults.essays.map((article) => (
                           <li key={article.slug}>
@@ -296,7 +288,7 @@ export function SiteHeader() {
               type="button"
               onClick={openCart}
               aria-label={`Open shopping bag, ${totalItems} ${totalItems === 1 ? "item" : "items"}`}
-              className="inline-flex h-10 items-center gap-2 rounded-md px-2.5 font-mono text-xs tracking-[0.12em] uppercase text-foreground transition-colors hover:bg-surface cursor-pointer tabular-nums"
+              className="inline-flex h-10 items-center gap-2 rounded-md px-2.5 text-sm text-foreground transition-colors hover:bg-surface cursor-pointer tabular-nums"
             >
               <ShoppingBag className="size-4" strokeWidth={1.5} aria-hidden="true" />
               <span>Bag ({totalItems})</span>

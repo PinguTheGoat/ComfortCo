@@ -38,16 +38,12 @@ function ProductDetailRoute() {
           className="flex flex-1 items-center justify-center px-6 py-32"
         >
           <div className="max-w-md text-center">
-            <p className="font-mono text-xs tracking-[0.18em] uppercase text-muted-foreground">
-              Archive Notice
-            </p>
             <h1 className="mt-3 font-serif text-4xl text-foreground">Garment not found</h1>
             <p className="mt-3 text-base text-muted-foreground">
-              This piece is not in our current permanent batch. Browse all eight silhouettes in the
-              collection.
+              We could not find that garment. It may have moved or been renamed.
             </p>
             <Button asChild variant="primary" className="mt-7">
-              <Link to="/collection">Browse Collection</Link>
+              <Link to="/collection">Shop all garments</Link>
             </Button>
           </div>
         </main>
@@ -56,5 +52,6 @@ function ProductDetailRoute() {
     );
   }
 
-  return <ProductDetailView product={product} />;
+  // Keyed by silhouette: switching colour keeps the chosen size, switching garment resets it.
+  return <ProductDetailView key={product.styleId} product={product} />;
 }

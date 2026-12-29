@@ -64,22 +64,18 @@ function JournalIndexPage() {
         <div className="mx-auto max-w-[1440px] px-6 md:px-12">
           {/* Header */}
           <div className="border-b border-border pb-10">
-            <p className="font-mono text-xs tracking-[0.18em] uppercase text-muted-foreground">
-              Editorial &amp; Field Dispatches
-            </p>
             <h1 className="mt-3 font-serif text-4xl leading-[1.05] tracking-[-0.015em] text-foreground sm:text-6xl">
               The Journal
             </h1>
             <p className="mt-4 max-w-[54ch] text-base leading-relaxed text-muted-foreground text-pretty">
-              Inquiries into yarn density, closed-loop dyeing, rain-fed cotton cultivation, and
-              caring for garments meant to last a decade.
+              How our cotton is grown, knitted and dyed, and how to look after it.
             </p>
 
             {/* Category Filter Pills */}
             <div
               className="mt-8 flex flex-wrap gap-2"
               role="group"
-              aria-label="Filter dispatches by topic"
+              aria-label="Filter articles by topic"
             >
               {JOURNAL_CATEGORIES.map((cat) => (
                 <button
@@ -87,7 +83,7 @@ function JournalIndexPage() {
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
                   aria-pressed={selectedCategory === cat}
-                  className={`h-9 rounded-full px-4 font-mono text-xs tracking-[0.1em] uppercase transition-colors cursor-pointer ${
+                  className={`h-9 rounded-full px-4 text-sm transition-colors cursor-pointer ${
                     selectedCategory === cat
                       ? "bg-primary text-primary-foreground"
                       : "border border-border bg-surface-elevated text-muted-foreground hover:text-foreground"
@@ -118,7 +114,7 @@ function JournalIndexPage() {
                 </Link>
 
                 <div className="lg:col-span-6">
-                  <div className="flex flex-wrap items-center gap-3 font-mono text-xs tracking-[0.14em] uppercase text-muted-foreground">
+                  <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                     <span>{leadArticle.category}</span>
                     <span aria-hidden="true">·</span>
                     <span>{leadArticle.date}</span>
@@ -143,7 +139,7 @@ function JournalIndexPage() {
                   <div className="mt-7">
                     <Button asChild variant="primary">
                       <Link to="/journal/$slug" params={{ slug: leadArticle.slug }}>
-                        Read dispatch
+                        Read article
                         <ArrowRight data-icon="inline-end" aria-hidden="true" />
                       </Link>
                     </Button>
@@ -175,7 +171,7 @@ function JournalIndexPage() {
                         />
                       </Link>
 
-                      <div className="flex items-center gap-2.5 font-mono text-xs tracking-[0.12em] uppercase text-muted-foreground">
+                      <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
                         <span>{article.category}</span>
                         <span aria-hidden="true">·</span>
                         <span>{article.readTime}</span>
@@ -200,9 +196,9 @@ function JournalIndexPage() {
                       <Link
                         to="/journal/$slug"
                         params={{ slug: article.slug }}
-                        className="inline-flex items-center gap-1.5 font-mono text-xs tracking-[0.12em] uppercase text-foreground hover:text-primary transition-colors"
+                        className="inline-flex items-center gap-1.5 text-sm text-foreground hover:text-primary transition-colors"
                       >
-                        Read dispatch
+                        Read article
                         <ArrowRight className="size-3.5" aria-hidden="true" />
                       </Link>
                     </div>
@@ -215,20 +211,18 @@ function JournalIndexPage() {
           {/* Quarterly Dispatch Subscription */}
           <section
             aria-labelledby="journal-subscribe-heading"
+            data-tone="ink"
             className="mt-24 rounded-xl bg-surface-dark px-6 py-14 text-center text-surface-dark-foreground md:px-14"
           >
-            <p className="font-mono text-xs tracking-[0.18em] uppercase text-surface-dark-muted">
-              Postal Dispatches
-            </p>
             <h2
               id="journal-subscribe-heading"
               className="mt-3 font-serif text-3xl text-surface-dark-foreground sm:text-4xl"
             >
-              Letters on Considered Living
+              Letters from the mill
             </h2>
             <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-surface-dark-muted text-pretty">
-              No flash sales or automated reminders. Only mill field notes, material studies, and
-              quiet restock notices four times a year.
+              Four a year: new articles and restock news. This is a sample store, so nothing is sent
+              or saved.
             </p>
 
             {subscribed ? (
@@ -237,12 +231,12 @@ function JournalIndexPage() {
                 className="mx-auto mt-7 flex max-w-md items-center justify-center gap-2 rounded-md border border-surface-dark-foreground/20 bg-surface-dark-elevated px-5 py-3.5 text-sm text-surface-dark-foreground"
               >
                 <Check className="size-4 shrink-0" aria-hidden="true" />
-                <span>Thank you. You are subscribed to our next quarterly dispatch.</span>
+                <span>Thanks for trying it. Your email was not saved.</span>
               </div>
             ) : (
               <form onSubmit={handleSubscribe} noValidate className="mx-auto mt-7 max-w-md">
                 <label htmlFor="journal-dispatch-email" className="sr-only">
-                  Email address for quarterly dispatches
+                  Email address for our newsletter
                 </label>
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <input
@@ -257,7 +251,7 @@ function JournalIndexPage() {
                     aria-invalid={emailError ? "true" : undefined}
                     aria-describedby={emailError ? "journal-dispatch-error" : undefined}
                     placeholder="name@example.com"
-                    className="h-11 flex-1 rounded-md border border-surface-dark-foreground/25 bg-surface-dark-elevated px-4 text-base sm:text-sm text-surface-dark-foreground placeholder:text-surface-dark-muted"
+                    className="h-11 rounded-md sm:flex-1 border border-surface-dark-foreground/25 bg-surface-dark-elevated px-4 text-base sm:text-sm text-surface-dark-foreground placeholder:text-surface-dark-muted"
                   />
                   <Button type="submit" variant="primary" size="lg">
                     Subscribe
