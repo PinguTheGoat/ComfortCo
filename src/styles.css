@@ -14,6 +14,7 @@
  * Disciplined OKLCH palette:
  * - One neutral warm stone/ink ramp
  * - One brand accent ramp (Deep Moss)
+ * - One action accent (Garment-dye Rust): add to bag, bag count, selected size only
  * - One status ramp (Terracotta Rust)
  * All contrast pairs verified >= 4.5:1 (body) and >= 3:1 (large / UI boundaries).
  */
@@ -45,6 +46,10 @@
   --color-primary: var(--accent-moss);
   --color-primary-hover: var(--accent-moss-hover);
   --color-primary-foreground: var(--accent-moss-foreground);
+
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-foreground: var(--action-foreground);
 
   --color-secondary: var(--surface);
   --color-secondary-foreground: var(--foreground);
@@ -91,7 +96,14 @@
   --moss-700: oklch(0.305 0.055 138);
 
   /* Status Primitives (Terracotta Rust) */
+  --rust-300: oklch(0.8 0.1 25);
   --rust-600: oklch(0.475 0.145 25);
+  --rust-700: oklch(0.42 0.135 25);
+
+  /* Action Primitives (Garment-dye Rust) */
+  --dye-500: oklch(0.56 0.145 40);
+  --dye-600: oklch(0.49 0.125 40);
+  --dye-700: oklch(0.43 0.115 40);
 
   /* Semantic Tokens */
   --background: var(--stone-100);
@@ -107,6 +119,10 @@
   --accent-moss-hover: oklch(0.12 0.01 255);
   --accent-moss-foreground: var(--stone-100);
   --accent-moss-subtle: var(--moss-100);
+
+  --action: var(--dye-600);
+  --action-hover: var(--dye-700);
+  --action-foreground: var(--stone-50);
 
   --surface-dark: var(--stone-950);
   --surface-dark-elevated: var(--stone-850);
@@ -128,7 +144,14 @@
  */
 @layer base {
   .tone-fade
-    :where(.text-foreground, .text-muted-foreground, .text-primary-foreground, .bg-primary) {
+    :where(
+      .text-foreground,
+      .text-muted-foreground,
+      .text-primary-foreground,
+      .bg-primary,
+      .text-action-foreground,
+      .bg-action
+    ) {
     transition:
       color 300ms ease-out,
       background-color 300ms ease-out;
@@ -159,6 +182,10 @@ html[data-tone="sand"] .tone-backdrop[data-tone="sand"] {
   --accent-moss: var(--stone-900);
   --accent-moss-hover: oklch(0.12 0.01 255);
   --accent-moss-foreground: var(--stone-100);
+  --action: var(--dye-600);
+  --action-hover: var(--dye-700);
+  --action-foreground: var(--stone-50);
+  --destructive: var(--rust-600);
   --ring: var(--stone-900);
 }
 [data-tone="moss"] {
@@ -172,6 +199,10 @@ html[data-tone="sand"] .tone-backdrop[data-tone="sand"] {
   --accent-moss: oklch(0.95 0.02 105);
   --accent-moss-hover: oklch(1 0 0);
   --accent-moss-foreground: oklch(0.27 0.045 118);
+  --action: var(--dye-500);
+  --action-hover: var(--dye-600);
+  --action-foreground: var(--stone-50);
+  --destructive: var(--rust-300);
   --ring: oklch(0.95 0.02 105);
 }
 [data-tone="slate"] {
@@ -185,6 +216,10 @@ html[data-tone="sand"] .tone-backdrop[data-tone="sand"] {
   --accent-moss: oklch(0.96 0.004 235);
   --accent-moss-hover: oklch(1 0 0);
   --accent-moss-foreground: oklch(0.26 0.012 235);
+  --action: var(--dye-500);
+  --action-hover: var(--dye-600);
+  --action-foreground: var(--stone-50);
+  --destructive: var(--rust-300);
   --ring: oklch(0.96 0.004 235);
 }
 [data-tone="sand"] {
@@ -198,6 +233,10 @@ html[data-tone="sand"] .tone-backdrop[data-tone="sand"] {
   --accent-moss: oklch(0.24 0.025 70);
   --accent-moss-hover: oklch(0.17 0.02 70);
   --accent-moss-foreground: oklch(0.93 0.03 85);
+  --action: var(--dye-600);
+  --action-hover: var(--dye-700);
+  --action-foreground: var(--stone-50);
+  --destructive: var(--rust-700);
   --ring: oklch(0.24 0.025 70);
 }
 

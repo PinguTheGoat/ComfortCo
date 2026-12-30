@@ -95,7 +95,7 @@ export function ProductCard({ product }: ProductCardProps) {
                   type="button"
                   onClick={() => handleQuickAdd(size)}
                   aria-label={`Quick add ${product.name} in ${product.colorName}, size ${size}`}
-                  className="h-10 min-w-[2.25rem] flex-1 sm:h-8 rounded border border-border bg-surface-elevated px-2 font-mono text-[11px] text-foreground transition-[background-color,color,border-color] duration-150 hover:border-primary hover:bg-primary hover:text-primary-foreground cursor-pointer"
+                  className="h-10 min-w-[2.25rem] flex-1 sm:h-8 rounded border border-border bg-surface-elevated px-2 font-mono text-[11px] text-foreground transition-[background-color,color,border-color] duration-150 hover:border-action hover:bg-action hover:text-action-foreground cursor-pointer"
                 >
                   {size}
                 </button>

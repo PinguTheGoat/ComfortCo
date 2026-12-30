@@ -291,7 +291,12 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
               className="inline-flex h-10 items-center gap-2 rounded-md px-2.5 text-sm text-foreground transition-colors hover:bg-surface cursor-pointer tabular-nums"
             >
               <ShoppingBag className="size-4" strokeWidth={1.5} aria-hidden="true" />
-              <span>Bag ({totalItems})</span>
+              <span>Bag</span>
+              {totalItems > 0 && (
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-action px-1.5 text-xs font-medium text-action-foreground">
+                  {totalItems}
+                </span>
+              )}
             </button>
           </div>
         </div>

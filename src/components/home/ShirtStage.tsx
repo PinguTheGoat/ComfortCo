@@ -326,14 +326,14 @@ export function ShirtStage({ onSceneChange, onHeldChange }: ShirtStageProps) {
             className="pointer-events-auto flex items-center gap-3"
           >
             <span className="text-sm text-foreground">Add to bag</span>
-            <div className="flex rounded-full bg-primary p-1">
+            <div className="flex rounded-full bg-action p-1">
               {product.sizes.map((size) => (
                 <button
                   key={size}
                   type="button"
                   onClick={() => addSize(size)}
                   aria-label={`Add size ${size}`}
-                  className="h-10 min-w-11 rounded-full px-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-foreground hover:text-primary cursor-pointer"
+                  className="h-10 min-w-11 rounded-full px-2 text-sm font-medium text-action-foreground transition-colors hover:bg-action-foreground hover:text-action cursor-pointer"
                 >
                   {size}
                 </button>

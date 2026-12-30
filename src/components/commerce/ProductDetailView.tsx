@@ -272,7 +272,7 @@ export function ProductDetailView({ product }: { product: Product }) {
                           product.sizes.length === 1 ? "col-span-5" : ""
                         } ${
                           isSelected
-                            ? "border-primary bg-primary text-primary-foreground"
+                            ? "border-action bg-action font-medium text-action-foreground"
                             : "border-border-strong bg-surface-elevated text-foreground hover:border-foreground"
                         }`}
                       >
@@ -293,7 +293,7 @@ export function ProductDetailView({ product }: { product: Product }) {
               <div ref={buyButtonRef} className="mt-6">
                 <Button
                   type="button"
-                  variant="primary"
+                  variant="action"
                   size="lg"
                   onClick={handleAddToBag}
                   className="w-full"
@@ -401,7 +401,7 @@ export function ProductDetailView({ product }: { product: Product }) {
               {selectedSize && `, ${selectedSize}`}
             </p>
           </div>
-          <Button type="button" variant="primary" size="lg" onClick={handleBuyBar}>
+          <Button type="button" variant="action" size="lg" onClick={handleBuyBar}>
             {selectedSize ? "Add to bag" : "Choose size"}
           </Button>
         </div>
